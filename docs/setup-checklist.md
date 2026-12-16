@@ -20,6 +20,7 @@ Last updated: December 16, 2026.
 ## Completed online
 
 - [x] GitHub private repository: https://github.com/EternalAcee/watchr-ai
+- [x] Production URL: https://watchr-ai.vercel.app
 - [x] Vercel Hobby project: `watchr-ai` in scope `eternalacee-3418`
 - [x] Vercel GitHub integration connected to `EternalAcee/watchr-ai`, production branch `main`
 - [x] Supabase project: `watchr-ai`, project ref `coilfndaanniabzfsrzk`, region `eu-west-1`
@@ -33,6 +34,8 @@ Last updated: December 16, 2026.
   - `WATCHR_DEMO_MODE=false`
   - `WATCHR_AI_PROVIDER=auto`
   - `GEMINI_MODEL=gemini-4-hydrogen`
+- [x] GitHub Actions CI passing: lint, types, 14 unit tests, production build, and 5 Playwright browser tests.
+- [x] Production smoke test passing: login, live Supabase mode, attack replay, prompt-injection pause, trusted-IP denial, admin Stop override, and reset.
 
 ## Optional AI explainer
 

@@ -4,6 +4,8 @@ Real-time security agent for companies and IT admins, powered by Nexus.
 
 Watchr watches real security events, explains risk in plain English, pauses only risky actions for an admin to allow or stop, and logs every step. URLs are one signal, not the product.
 
+**Live app:** https://watchr-ai.vercel.app
+
 ## Stack
 
 - **App:** Next.js 16 App Router, React, TypeScript, Tailwind CSS
