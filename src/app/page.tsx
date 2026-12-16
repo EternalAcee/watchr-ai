@@ -56,10 +56,16 @@ export default function Home() {
             How it works
           </a>
           <Link
-            href="/admin"
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3.5 text-sm text-white/80 transition hover:border-white/20 hover:bg-white/[0.07] hover:text-white"
+            href="/login"
+            className="hidden text-sm text-white/45 transition hover:text-white sm:block"
           >
-            Open dashboard
+            Sign in
+          </Link>
+          <Link
+            href="/signup"
+            className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#9ff06b]/25 bg-[#9ff06b]/10 px-3.5 text-sm text-[#b8ff88] transition hover:bg-[#9ff06b]/15"
+          >
+            Create account
             <ArrowRight className="size-3.5" aria-hidden />
           </Link>
         </nav>
@@ -86,10 +92,10 @@ export default function Home() {
 
           <div className="flex flex-wrap items-center gap-3">
             <Link
-              href="/admin"
+              href="/signup"
               className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#9ff06b] px-5 text-sm font-semibold text-[#07100d] transition hover:bg-[#b8ff88]"
             >
-              Enter the control room
+              Create your workspace
               <ArrowRight className="size-4" aria-hidden />
             </Link>
             <a

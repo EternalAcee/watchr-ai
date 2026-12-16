@@ -1,7 +1,7 @@
-import { connection } from "next/server";
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { isDemoMode, isSupabaseConfigured } from "@/lib/supabase/config";
 import { getWatchrService } from "@/lib/watchr/store";
+import { DEMO_ORG_ID } from "@/lib/watchr/types";
 
 export async function GET() {
   await connection();
@@ -11,12 +11,11 @@ export async function GET() {
     timestamp: new Date().toISOString(),
     mode: isDemoMode() ? "memory" : "supabase",
     supabaseConfigured: isSupabaseConfigured(),
-    geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
     nexusConfigured: Boolean(process.env.NEXUS_AGENT_URL),
   };
 
   try {
-    const state = await getWatchrService().getState();
+    const state = await getWatchrService(DEMO_ORG_ID).getState();
     return NextResponse.json({
       ...base,
       mode: state.mode,
@@ -25,11 +24,7 @@ export async function GET() {
     });
   } catch {
     return NextResponse.json(
-      {
-        ...base,
-        status: "degraded",
-        database: "unavailable",
-      },
+      { ...base, status: "degraded", database: "unavailable" },
       { status: 503 },
     );
   }

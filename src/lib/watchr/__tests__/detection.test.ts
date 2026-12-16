@@ -26,6 +26,7 @@ function makeEvent(overrides: Partial<StoredEvent>): StoredEvent {
   return {
     id: overrides.id ?? Math.random().toString(36).slice(2),
     orgId: DEMO_ORG_ID,
+    connectorId: null,
     externalId: null,
     connector: "test",
     source: "test",

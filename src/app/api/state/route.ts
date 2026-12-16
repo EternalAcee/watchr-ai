@@ -1,12 +1,12 @@
 import { connection, NextResponse } from "next/server";
-import { requireAdminSession } from "@/lib/watchr/auth";
+import { requireOrgSession } from "@/lib/watchr/auth";
 import { getWatchrService } from "@/lib/watchr/store";
 
 export async function GET() {
   await connection();
   try {
-    await requireAdminSession();
-    const state = await getWatchrService().getState();
+    const session = await requireOrgSession();
+    const state = await getWatchrService(session.orgId).getState();
     return NextResponse.json(state, {
       headers: { "Cache-Control": "no-store" },
     });

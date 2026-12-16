@@ -3,6 +3,8 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { ensureUserWorkspace } from "@/lib/watchr/workspace";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -34,9 +36,30 @@ export async function signInAction(
     };
   }
 
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
-  if (error) {
-    return { error: error.message };
+  const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
+  if (error || !data.user) {
+    return { error: error?.message ?? "Could not sign in." };
+  }
+
+  const admin = createSupabaseAdminClient();
+  const { data: membership } = await admin
+    .from("organization_members")
+    .select("org_id")
+    .eq("user_id", data.user.id)
+    .limit(1)
+    .maybeSingle<{ org_id: string }>();
+
+  if (!membership) {
+    const meta = data.user.user_metadata ?? {};
+    await ensureUserWorkspace({
+      userId: data.user.id,
+      email: data.user.email ?? parsed.data.email,
+      fullName: typeof meta.full_name === "string" ? meta.full_name : "Owner",
+      companyName:
+        typeof meta.company_name === "string" ? meta.company_name : "My Company",
+      jobRole: typeof meta.job_role === "string" ? meta.job_role : "Other",
+      industry: typeof meta.industry === "string" ? meta.industry : "Other",
+    });
   }
 
   redirect("/admin");

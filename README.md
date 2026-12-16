@@ -1,30 +1,39 @@
 # Watchr AI
 
-Real-time security agent for companies and IT admins, powered by Nexus.
-
-Watchr watches real security events, explains risk in plain English, pauses only risky actions for an admin to allow or stop, and logs every step. URLs are one signal, not the product.
+**Watchr AI is an open-source, real-time security agent for companies and IT admins.** It watches real company security events, explains risk in plain English, pauses risky actions for an admin to allow or stop, and records everything.
 
 **Live app:** https://watchr-ai.vercel.app
 
+## What works
+
+- **Public sign-up** with searchable company role and industry/niche (including Blockchain & Crypto)
+- **Separate company workspace** for every new user, with Row Level Security so companies cannot see each other's data
+- **Beginner onboarding**: choose what to watch → create a one-time pairing code → run the Watchr Connector → send test event → choose Monitor or Protect
+- **Separate control-room sections**: Overview, Live Events, Incidents, Approvals, Audit Trail, Connectors, Safe List, Settings, and a separate Demo Lab sandbox
+- **Watchr Connector** (standalone Node.js script) that pairs with a short code, tails a log file, sends real events, and applies approved blocks/locks in Protect mode
+- **Nexus agent adapter** with deterministic rules fallback (no Gemini key needed)
+- **Action Guard**: auto-allows low-risk reversible actions, pauses high-risk actions, denies trusted targets, and records admin overrides
+- **Settings**: company profile, industry, timezone, default response mode, personal profile, password change, team members with roles/access, and teammate temporary-password invites
+- **Safe List**: never-block IPs, domains, and accounts
+
 ## Stack
 
-- **App:** Next.js 16 App Router, React, TypeScript, Tailwind CSS
-- **Data:** Supabase Postgres, Auth, Row Level Security, Realtime
-- **Hosting:** GitHub + Vercel Hobby
-- **Agent:** Nexus adapter + optional Gemini free-tier explainer, with deterministic fallback
-- **Connector:** Node.js log-file collector + replay script
-- **Checks:** Vitest, Playwright, GitHub Actions
+- Next.js 16 App Router, React, TypeScript, Tailwind CSS
+- Supabase Postgres, Auth, Row Level Security, Realtime
+- GitHub + Vercel Hobby
+- Vitest, Playwright, GitHub Actions
+- MIT License
 
-## Local demo (no accounts needed)
+## Local development
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000/admin. Without Supabase environment variables the app runs in an in-memory demo mode and shows a **Local demo · memory** badge.
+Without Supabase environment variables, the app runs in an in-memory demo mode. With Supabase configured, copy `.env.example` to `.env.local` and fill in the project URL, publishable key, server service-role key, and connector token. Never commit `.env.local`.
 
-Useful scripts:
+Run checks:
 
 ```bash
 npm run lint
@@ -34,78 +43,31 @@ npm run build
 npm run test:e2e
 ```
 
-Playwright needs Chromium once:
+## Database migrations
 
-```bash
-npx playwright install chromium
-```
+Apply in order with `supabase db push --remote --yes` or the Supabase SQL editor:
 
-If the browser is stored inside the project folder, set `PLAYWRIGHT_BROWSERS_PATH` to that folder before running `npm run test:e2e`.
+1. `supabase/migrations/0001_init.sql`
+2. `supabase/migrations/0002_multitenant_onboarding.sql`
+3. `supabase/migrations/0003_connector_status.sql`
 
-## Run with Supabase
+## Connect a real app/server
 
-1. Create a Supabase project.
-2. Open the SQL editor and run `supabase/migrations/0001_init.sql`.
-3. In Supabase Auth, create one admin user with email and password.
-4. Copy the user's UUID from Authentication → Users and run:
+1. Sign up at `/signup`.
+2. Complete onboarding and create a pairing code in **Connectors**.
+3. On the computer/server where the app runs, run the copyable command from Watchr (downloads `watchr-connector.mjs` and starts pairing).
+4. Enter the short pairing code when asked, then choose the log file to watch.
+5. Append or write JSON events (or plain-text log lines) to that file. Watchr shows them in **Live Events**.
 
-```sql
-insert into public.organization_members (org_id, user_id, role)
-values (
-  '00000000-0000-4000-8000-000000000001',
-  '<paste-auth-user-uuid>',
-  'admin'
-)
-on conflict (org_id, user_id) do update set role = 'admin';
-```
+In **Monitor** mode, actions stay simulated. In **Protect** mode, approved or auto-allowed `block_ip`, `block_domain`, and `lock_account` actions are queued for the connector. The connector writes them to `watchr-blocklist.txt` or `watchr-locked-accounts.txt` in its working folder, and acknowledges delivery back to Watchr. Other destructive action types are never executed automatically by the connector.
 
-5. Copy `.env.example` to `.env.local` and fill in:
+## Optional Nexus endpoint
 
-```dotenv
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
-SUPABASE_SERVICE_ROLE_KEY=
-WATCHR_CONNECTOR_TOKEN=
-```
+Set `NEXUS_AGENT_URL` and optionally `NEXUS_AGENT_TOKEN` in Vercel/local env to let the agent layer call Nexus for incident analysis. Without it, the deterministic rules agent runs and is shown as `Agent · rules`.
 
-6. Restart `npm run dev` and sign in at `/login`.
-
-Never put the Supabase secret/service-role key or connector token in a `NEXT_PUBLIC_` variable. Never commit `.env.local`.
-
-## Connect a real log source
-
-The collector watches a file for new lines and posts them to the authenticated event endpoint:
-
-```bash
-npm run collector -- \
-  --file "C:\path\to\auth.log" \
-  --url "http://localhost:3000" \
-  --token "your-connector-token" \
-  --source "auth-service"
-```
-
-For a one-time import, add `--once`. JSON lines with an `eventType` field are accepted directly; plain text lines become `log_note` events.
-
-Replay the demo scenarios through the same ingestion endpoint:
-
-```bash
-npm run replay -- --scenario attack --url "http://localhost:3000" --token "your-connector-token"
-```
-
-Available scenarios: `normal`, `attack`, `phishing`, `injection`.
-
-## API
-
-| Route | Method | Purpose |
-|---|---|---|
-| `/api/health` | GET | Health and configured mode |
-| `/api/events` | POST | Connector ingestion (`Authorization: Bearer <token>`) |
-| `/api/state` | GET | Admin dashboard state |
-| `/api/actions/[id]/decision` | POST | Admin Allow / Stop decision |
-| `/api/demo` | POST | Admin demo scenarios and reset |
-
-## More documentation
+## Docs
 
 - [Stack and setup decisions](docs/stack-and-setup.md)
 - [Implementation plan](docs/implementation-plan.md)
 - [Setup and verification checklist](docs/setup-checklist.md)
+- [MIT License](LICENSE)

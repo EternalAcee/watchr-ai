@@ -44,8 +44,10 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const isAdminRoute = request.nextUrl.pathname.startsWith("/admin");
-  const isLoginRoute = request.nextUrl.pathname === "/login";
+  const pathname = request.nextUrl.pathname;
+  const isAdminRoute =
+    pathname.startsWith("/admin") || pathname.startsWith("/onboarding");
+  const isAuthRoute = pathname === "/login" || pathname === "/signup";
 
   if (!user && isAdminRoute) {
     const redirectUrl = request.nextUrl.clone();
@@ -54,7 +56,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(redirectUrl);
   }
 
-  if (user && isLoginRoute) {
+  if (user && isAuthRoute) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/admin";
     redirectUrl.search = "";
@@ -65,5 +67,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/login"],
+  matcher: ["/admin/:path*", "/onboarding/:path*", "/login", "/signup"],
 };

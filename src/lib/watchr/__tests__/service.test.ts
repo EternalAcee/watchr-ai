@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { MemoryWatchrRepository } from "../memory-repository";
 import { WatchrService } from "../service";
+import { allWatchPreferences } from "../types";
 
 describe("Watchr end-to-end service", () => {
   let repo: MemoryWatchrRepository;
@@ -92,5 +93,86 @@ describe("Watchr end-to-end service", () => {
     expect(state.actions).toHaveLength(1);
     expect(state.actions[0].actionType).toBe("block_domain");
     expect(state.actions[0].status).toBe("auto_executed");
+  });
+
+  it("respects per-connector watch preferences", async () => {
+    const connector = await service.createConnector({
+      name: "My app",
+      sourceType: "app-server",
+      mode: "monitor",
+      watchPreferences: { ...allWatchPreferences(true), login_failed: false },
+    });
+    const result = await service.ingest(
+      [{ eventType: "login_failed", actor: "a@b.test", ip: "198.51.100.10" }],
+      {
+        orgId: repo.orgId,
+        connectorId: connector.id,
+        connectorName: connector.name,
+        mode: connector.mode,
+        watchPreferences: connector.watchPreferences,
+      },
+    );
+    expect(result.accepted).toBe(0);
+    expect(result.ignored).toBe(1);
+  });
+
+  it("queues and acknowledges real connector actions in Protect mode", async () => {
+    const connector = await service.createConnector({
+      name: "Protected app",
+      sourceType: "app-server",
+      mode: "protect",
+      watchPreferences: allWatchPreferences(true),
+    });
+    const context = {
+      orgId: repo.orgId,
+      connectorId: connector.id,
+      connectorName: connector.name,
+      mode: connector.mode,
+      watchPreferences: connector.watchPreferences,
+    };
+    const events = [
+      ...Array.from({ length: 6 }, (_, index) => ({
+        eventType: "login_failed" as const,
+        actor: "finance@acme-demo.test",
+        ip: "198.51.100.23",
+        occurredAt: `2026-12-16T10:00:0${index}.000Z`,
+      })),
+      {
+        eventType: "login_succeeded" as const,
+        actor: "finance@acme-demo.test",
+        ip: "198.51.100.23",
+        occurredAt: "2026-12-16T10:00:10.000Z",
+      },
+      {
+        eventType: "file_download" as const,
+        actor: "finance@acme-demo.test",
+        ip: "198.51.100.23",
+        target: "customers.csv",
+        occurredAt: "2026-12-16T10:00:12.000Z",
+      },
+    ];
+    await service.ingest(events, context);
+    const queued = await service.queuedActionsForConnector(connector.id);
+    expect(queued).toHaveLength(2);
+    expect(queued.every((action) => action.deliveryStatus === "queued")).toBe(true);
+
+    const delivered = await service.acknowledgeDelivery(
+      queued[0].id,
+      connector.id,
+      "delivered",
+    );
+    expect(delivered.deliveryStatus).toBe("delivered");
+    expect(delivered.deliveredAt).toBeTruthy();
+  });
+
+  it("keeps two company repositories isolated", async () => {
+    const otherRepo = new MemoryWatchrRepository(
+      "00000000-0000-4000-8000-000000000099",
+      "Other Company",
+    );
+    const otherService = new WatchrService(otherRepo);
+    await service.runScenario("attack");
+    expect((await service.getState()).incidents).toHaveLength(1);
+    expect((await otherService.getState()).incidents).toHaveLength(0);
   });
 });

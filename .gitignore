@@ -16,6 +16,11 @@
 /playwright-report/
 /.playwright-browsers/
 /supabase/.temp/
+/.npm-cache/
+.watchr-connector.json
+watchr-blocklist.txt
+watchr-locked-accounts.txt
+watchr-test.log
 
 # next.js
 /.next/

@@ -66,7 +66,13 @@ export default async function LoginPage() {
             </p>
           </div>
           <LoginForm />
-          <p className="mt-6 text-center text-xs leading-5 text-white/35">
+          <p className="mt-5 text-center text-sm text-white/40">
+            New to Watchr?{" "}
+            <Link href="/signup" className="text-[#b8ff88] hover:underline">
+              Create an account and company
+            </Link>
+          </p>
+          <p className="mt-3 text-center text-xs leading-5 text-white/30">
             Protected by Supabase Auth and Row Level Security.
           </p>
         </section>

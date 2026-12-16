@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import { requireAdminSession } from "@/lib/watchr/auth";
+import { requireOrgSession } from "@/lib/watchr/auth";
 import { getWatchrService } from "@/lib/watchr/store";
 
 const decisionSchema = z.object({
@@ -13,18 +13,13 @@ export async function POST(
   context: { params: Promise<{ id: string }> },
 ) {
   try {
-    const session = await requireAdminSession();
+    const session = await requireOrgSession();
     const { id } = await context.params;
-    const body = await request.json();
-    const parsed = decisionSchema.safeParse(body);
+    const parsed = decisionSchema.safeParse(await request.json());
     if (!parsed.success) {
-      return NextResponse.json(
-        { error: "Invalid decision payload.", issues: parsed.error.issues },
-        { status: 400 },
-      );
+      return NextResponse.json({ error: "Invalid decision payload." }, { status: 400 });
     }
-
-    const result = await getWatchrService().decideAction(
+    const result = await getWatchrService(session.orgId).decideAction(
       id,
       parsed.data.decision,
       session.email,

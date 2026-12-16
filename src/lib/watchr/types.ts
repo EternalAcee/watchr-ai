@@ -36,6 +36,47 @@ export const incidentStatuses = [
   "contained",
   "resolved",
 ] as const;
+export const deliveryStatuses = [
+  "simulated",
+  "queued",
+  "delivered",
+  "failed",
+  "not_applicable",
+] as const;
+export const connectorModes = ["monitor", "protect"] as const;
+export const accessLevels = ["owner", "admin", "member"] as const;
+export const connectorStatuses = ["waiting", "connected", "paused"] as const;
+
+export const industryOptions = [
+  "SaaS / Software",
+  "E-commerce / Retail",
+  "Fintech / Banking",
+  "Blockchain & Crypto",
+  "Healthcare",
+  "Education",
+  "Agency / Consulting",
+  "Logistics",
+  "Manufacturing",
+  "Hospitality",
+  "Nonprofit",
+  "Government",
+  "Media",
+  "Real Estate",
+  "Other",
+] as const;
+
+export const jobRoleOptions = [
+  "Founder / Owner",
+  "IT Administrator",
+  "Security Analyst",
+  "Software Developer / Engineer",
+  "Project Manager",
+  "Operations Manager",
+  "Compliance / Privacy Officer",
+  "Customer Support Lead",
+  "Finance / Billing",
+  "Other",
+] as const;
 
 export type EventType = (typeof eventTypes)[number];
 export type EventSeverity = (typeof eventSeverities)[number];
@@ -43,11 +84,87 @@ export type RiskLevel = (typeof riskLevels)[number];
 export type ActionType = (typeof actionTypes)[number];
 export type ActionStatus = (typeof actionStatuses)[number];
 export type IncidentStatus = (typeof incidentStatuses)[number];
+export type DeliveryStatus = (typeof deliveryStatuses)[number];
+export type ConnectorMode = (typeof connectorModes)[number];
+export type AccessLevel = (typeof accessLevels)[number];
+export type ConnectorStatus = (typeof connectorStatuses)[number];
 export type TrustedTargetKind = "ip" | "domain" | "account";
+export type WatchPreferences = Record<EventType, boolean>;
+
+export const watchPreferencesSchema = z.object({
+  login_failed: z.boolean(),
+  login_succeeded: z.boolean(),
+  file_download: z.boolean(),
+  firewall_event: z.boolean(),
+  link_clicked: z.boolean(),
+  log_note: z.boolean(),
+});
+
+export const watchCategoryGroups: Array<{
+  id: string;
+  title: string;
+  description: string;
+  types: EventType[];
+}> = [
+  {
+    id: "signins",
+    title: "Sign-ins and accounts",
+    description: "Failed logins and successful sign-ins.",
+    types: ["login_failed", "login_succeeded"],
+  },
+  {
+    id: "files",
+    title: "Files and data",
+    description: "Downloads and customer-data exports.",
+    types: ["file_download"],
+  },
+  {
+    id: "network",
+    title: "Network and firewall",
+    description: "Allowed and blocked network connections.",
+    types: ["firewall_event"],
+  },
+  {
+    id: "links",
+    title: "Links and messages",
+    description: "Clicked links and untrusted log notes.",
+    types: ["link_clicked", "log_note"],
+  },
+];
+
+export function allWatchPreferences(value = true): WatchPreferences {
+  return {
+    login_failed: value,
+    login_succeeded: value,
+    file_download: value,
+    firewall_event: value,
+    link_clicked: value,
+    log_note: value,
+  };
+}
+
+export function industryWatchPreferences(industry: string): WatchPreferences {
+  const prefs = allWatchPreferences(true);
+  if (industry === "Blockchain & Crypto") {
+    prefs.link_clicked = true;
+    prefs.log_note = true;
+    prefs.file_download = true;
+  }
+  if (industry === "E-commerce / Retail") {
+    prefs.link_clicked = true;
+    prefs.login_failed = true;
+  }
+  if (industry === "Healthcare") {
+    prefs.file_download = true;
+    prefs.login_failed = true;
+  }
+  return prefs;
+}
 
 export const securityEventInputSchema = z.object({
   externalId: z.string().min(1).max(200).optional(),
-  connector: z.string().min(1).max(80).default("manual"),
+  connector: z.string().min(1).max(120).default("manual"),
+  connectorId: z.string().uuid().optional(),
   source: z.string().min(1).max(80).default("watchr"),
   eventType: z.enum(eventTypes),
   actor: z.string().max(200).optional(),
@@ -60,7 +177,7 @@ export const securityEventInputSchema = z.object({
   metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
-export type SecurityEventInput = z.infer<typeof securityEventInputSchema>;
+export type SecurityEventInput = z.input<typeof securityEventInputSchema>;
 
 export const eventPayloadSchema = z.union([
   securityEventInputSchema,
@@ -90,6 +207,19 @@ export type AgentAnalysisPayload = z.infer<typeof agentAnalysisSchema>;
 export interface Organization {
   id: string;
   name: string;
+  industry: string;
+  timezone: string;
+  defaultMode: ConnectorMode;
+  onboardingCompleted: boolean;
+}
+
+export interface OrganizationMember {
+  userId: string;
+  email: string;
+  displayName: string;
+  jobRole: string;
+  accessLevel: AccessLevel;
+  createdAt: string;
 }
 
 export interface Connector {
@@ -97,14 +227,19 @@ export interface Connector {
   orgId: string;
   name: string;
   sourceType: string;
-  status: "connected" | "paused";
+  status: ConnectorStatus;
+  mode: ConnectorMode;
+  watchPreferences: WatchPreferences;
   lastSeenAt: string | null;
+  pairedAt: string | null;
+  pairingExpiresAt: string | null;
   createdAt: string;
 }
 
 export interface StoredEvent {
   id: string;
   orgId: string;
+  connectorId: string | null;
   externalId: string | null;
   connector: string;
   source: string;
@@ -141,6 +276,7 @@ export interface ProposedAction {
   id: string;
   orgId: string;
   incidentId: string;
+  connectorId: string | null;
   actionType: ActionType;
   target: string;
   rationale: string;
@@ -149,6 +285,9 @@ export interface ProposedAction {
   status: ActionStatus;
   requiresApproval: boolean;
   guardReason: string;
+  deliveryStatus: DeliveryStatus;
+  deliveredAt: string | null;
+  deliveryError: string | null;
   decidedBy: string | null;
   decidedAt: string | null;
   executedAt: string | null;
@@ -186,6 +325,7 @@ export interface WatchrStats {
 export interface WatchrState {
   mode: "supabase" | "memory";
   org: Organization;
+  members: OrganizationMember[];
   events: StoredEvent[];
   incidents: Incident[];
   actions: ProposedAction[];
@@ -214,5 +354,13 @@ export interface GuardDecision {
 }
 
 export interface AgentAnalysis extends AgentAnalysisPayload {
-  provider: "nexus" | "gemini" | "rules";
+  provider: "nexus" | "rules";
+}
+
+export interface ConnectorContext {
+  orgId: string;
+  connectorId: string;
+  connectorName: string;
+  mode: ConnectorMode;
+  watchPreferences: WatchPreferences;
 }

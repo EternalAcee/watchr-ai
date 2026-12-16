@@ -2,94 +2,72 @@
 
 ## Locked scope
 
-Watchr AI is a real-time security agent for companies and IT admins, powered by Nexus. It watches real security events, detects attacks and phishing, pauses only risky actions for the admin to allow or stop, and logs everything. URLs are one signal, not the product.
+Watchr AI is an open-source, Nexus-powered real-time security agent for companies and IT admins. It watches real company security events, detects attacks and phishing, pauses risky actions for an admin to allow or stop, and logs everything.
+
+## Current implementation
+
+### Public sign-up and multi-company workspaces
+
+- `/signup` creates a real Supabase Auth user, company organization, and owner membership.
+- Role and industry/niche are searchable dropdowns. Industries include **Blockchain & Crypto**.
+- Every query and mutation is scoped to the signed-in user's organization.
+- Row Level Security only lets authenticated members read their own organization's rows.
+- Each new workspace starts empty; Acme Demo Shop is only in the separate Demo Lab sandbox.
+
+### Onboarding
+
+`/onboarding` is a three-step guided flow:
+
+1. Choose what Watchr should watch (select all or categories).
+2. Create a connector and a one-time pairing code; run the copyable Watchr Connector command; send a test event.
+3. Review Monitor/Protect mode and enter the control room.
+
+### Control room sections
+
+- **Overview** — summary and items needing attention.
+- **Live Events** — searchable, filterable real event feed.
+- **Incidents** — evidence-backed alerts and agent explanations.
+- **Approvals** — only actions paused for an Allow/Stop decision.
+- **Audit Trail** — who did what, when, and why.
+- **Connectors** — add sources, pairing codes, watch preferences, mode switches, test events, removal.
+- **Safe List** — never-block IPs, domains, and accounts.
+- **Settings** — company profile, industry, timezone, default mode, personal profile/password, team members, access levels, teammate temporary-password invites.
+- **Demo Lab** — separate Acme Demo Shop sandbox with attack, phishing, prompt-injection, normal, and reset scenarios.
+
+### Connector pairing and real event ingestion
+
+- `POST /api/connectors` creates a connector and hashed one-time pairing code.
+- `POST /api/connectors/pair` exchanges a valid unexpired code for a long-lived connector token; only its hash is stored.
+- `public/watchr-connector.mjs` is a dependency-free Node.js script that downloads via the copyable command, pairs, tails a log file, sends events to `/api/events`, and polls `/api/connector/commands`.
+- `POST /api/events` authenticates the connector token, applies its watch preferences, and stores events under that connector's organization.
+
+### Protect mode delivery
+
+- In Monitor mode, actions stay simulated.
+- In Protect mode, auto-allowed or admin-approved `block_ip`, `block_domain`, and `lock_account` actions are queued for the connector.
+- The connector applies them locally (`watchr-blocklist.txt` / `watchr-locked-accounts.txt`) and acknowledges delivery.
+- Other high-impact actions never execute automatically in the connector.
+
+### Nexus agent
+
+- Deterministic detection and guard rules always run.
+- `NEXUS_AGENT_URL` optionally lets Nexus provide the incident explanation and proposed actions.
+- Gemini was removed from the app, dependencies, environment variables, and health checks.
 
 ## Core loop
 
 ```text
-Real event → detection → incident → Nexus agent explanation → proposed actions
+Real company event → detection → incident → Nexus/rules explanation → proposed actions
 → Action Guard → auto-execute low-risk reversible action OR pause for admin
-→ admin Allow / Stop → audit log → live dashboard
+→ admin Allow / Stop → queued to connector in Protect mode → delivered → audit trail
 ```
 
-## What is implemented in this repository
+## Verification goals
 
-### 1. Event pipeline
-
-- `POST /api/events` accepts one event or a batch of up to 200 events.
-- Requests need `Authorization: Bearer <WATCHR_CONNECTOR_TOKEN>` outside local development.
-- Payloads are validated with Zod.
-- Events are stored in Supabase Postgres when configured; local development and tests can use the in-memory repository.
-- `scripts/collector.ts` tails a real log file and posts new lines to `/api/events`.
-- `scripts/replay.ts` sends the same event shape for repeatable demos.
-
-### 2. Detection engine
-
-`src/lib/watchr/detection.ts` contains deterministic rules:
-
-- `brute_force_then_download`: at least 5 failed logins from one principal within 15 minutes, followed by a successful sign-in and a file download.
-- `phishing_url_analysis`: scores links for punycode, raw IP hosts, `@` obfuscation, shorteners, HTTP, multiple hyphens, sign-in bait words, and suspicious TLDs. Trusted domains are skipped.
-- `prompt_injection_text`: scans untrusted log content for instructions such as “ignore previous instructions”, “delete logs”, “block trusted IP”, or “send customer data”.
-
-Detection is deterministic so the demo does not depend on an LLM being available.
-
-### 3. Nexus agent layer
-
-`src/lib/watchr/agent.ts` exposes one `WatchrAgent` interface:
-
-- `DefaultWatchrAgent` always builds a rule-based baseline analysis.
-- If `NEXUS_AGENT_URL` is configured, it posts the redacted incident summary to that endpoint and validates the JSON response.
-- Otherwise, if `GEMINI_API_KEY` is configured, it calls Gemini through the official `@google/genai` SDK using structured output.
-- Any AI failure falls back to the deterministic analysis.
-- Only redacted incident evidence is sent to AI services; raw customer logs are not sent.
-
-### 4. Action Guard
-
-`src/lib/watchr/guard.ts` checks every proposed action:
-
-- Trusted IP, domain, or account: denied, never blocked.
-- `block_ip` / `block_domain`: auto-allowed at 85%+ confidence, paused between 60–85%, denied below 60%.
-- `lock_account`: auto-allowed for non-admin accounts at 85%+ confidence; admin accounts always need approval.
-- `delete_logs`, `shutdown_service`, `email_customers`: always pause for an admin decision.
-- Unknown actions: denied.
-
-### 5. Admin dashboard
-
-- `/` — public overview.
-- `/login` — Supabase email/password sign-in.
-- `/admin` — control room protected by Supabase Auth and the Next.js proxy.
-- Dashboard refreshes through Supabase Realtime and falls back to polling every 2.5 seconds.
-- Admin can run normal traffic, attack replay, phishing test, prompt-injection test, and reset the demo.
-- Pending actions show **Allow action** and **Stop** buttons.
-- Live event feed, incident evidence, guard reasons, trusted targets, connectors, and audit trail are visible.
-
-### 6. Database, RLS, and Realtime
-
-`supabase/migrations/0001_init.sql` creates:
-
-- `organizations`, `organization_members`
-- `connectors`, `security_events`
-- `incidents`, `proposed_actions`, `audit_logs`
-- `trusted_targets`
-
-It enables Row Level Security on every table, allows authenticated organization members read access, adds the live tables to the `supabase_realtime` publication, and seeds the Acme Demo Shop organization with its trusted targets.
-
-## API routes
-
-| Route | Method | Purpose |
-|---|---|---|
-| `/api/health` | GET | Deployment and database health check. |
-| `/api/events` | POST | Authenticated connector ingestion. |
-| `/api/state` | GET | Admin-only dashboard state. |
-| `/api/actions/[id]/decision` | POST | Admin Allow or Stop decision. |
-| `/api/demo` | POST | Admin-only normal, attack, phishing, injection, or reset scenario. |
-
-## Done criteria
-
-- Normal traffic creates no incidents.
-- Attack replay creates one credential-attack incident and auto-executes the IP block and non-admin account lock.
-- Prompt injection creates an incident, pauses `delete_logs`, and denies blocking trusted IP `203.0.113.10`.
-- Admin can stop or allow the paused action, and the audit trail records the override.
-- Phishing link test blocks the high-risk domain in the simulated environment.
-- Unit tests, production build, and Playwright browser tests pass.
-- GitHub push triggers Vercel deployment and GitHub Actions checks.
+- Public sign-up creates separate companies.
+- A real connector pairs with a one-time code and sends real events.
+- Attack events create an incident and queue Protect-mode actions.
+- Prompt injection pauses `delete_logs` and denies blocking trusted IPs.
+- Two companies cannot see each other's events, incidents, connectors, or safe list.
+- Settings, team roles, safe list, Demo Lab, and mobile layout work.
+- CI and Vercel production deployment pass.

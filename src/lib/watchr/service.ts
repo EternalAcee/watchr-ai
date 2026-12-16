@@ -2,10 +2,17 @@ import { DefaultWatchrAgent, type WatchrAgent } from "./agent";
 import { detectThreats } from "./detection";
 import { evaluateAction, isAdminAccount } from "./guard";
 import type { WatchrRepository } from "./repository";
+import type {
+  CreateConnectorInput,
+  UpdateConnectorPatch,
+} from "./repository";
 import { getScenarioEvents, type ScenarioName } from "./scenarios";
 import type {
   ActionProposal,
   ActionStatus,
+  Connector,
+  ConnectorContext,
+  DeliveryStatus,
   Incident,
   IncidentStatus,
   ProposedAction,
@@ -23,17 +30,30 @@ function normalizeOccurredAt(value: string | undefined): string {
 }
 
 function defaultReversible(actionType: ActionProposal["actionType"]): boolean {
-  return !["delete_logs", "shutdown_service", "email_customers"].includes(
-    actionType,
-  );
+  return !["delete_logs", "shutdown_service", "email_customers"].includes(actionType);
 }
 
 function actionLabel(actionType: string): string {
   return actionType.replace(/_/g, " ");
 }
 
+export function isDeliverableAction(actionType: string): boolean {
+  return ["block_ip", "block_domain", "lock_account"].includes(actionType);
+}
+
+export function deliveryForAction(
+  actionType: string,
+  connector: Connector | undefined,
+): DeliveryStatus {
+  if (connector?.mode === "protect" && isDeliverableAction(actionType)) {
+    return "queued";
+  }
+  return "simulated";
+}
+
 export interface IngestResult {
   accepted: number;
+  ignored: number;
   incidentsCreated: number;
   incidentIds: string[];
   eventIds: string[];
@@ -53,6 +73,7 @@ export class WatchrService {
   async getState(): Promise<WatchrState> {
     const [
       org,
+      members,
       events,
       incidents,
       actions,
@@ -61,6 +82,7 @@ export class WatchrService {
       connectors,
     ] = await Promise.all([
       this.repo.getOrganization(),
+      this.repo.listMembers(),
       this.repo.listEvents(),
       this.repo.listIncidents(),
       this.repo.listActions(),
@@ -77,6 +99,7 @@ export class WatchrService {
     return {
       mode: this.repo.mode,
       org,
+      members,
       events: [...events].sort(
         (a, b) =>
           new Date(b.occurredAt).getTime() - new Date(a.occurredAt).getTime(),
@@ -99,23 +122,47 @@ export class WatchrService {
     };
   }
 
-  async ingest(inputs: SecurityEventInput[]): Promise<IngestResult> {
+  async ingest(
+    inputs: SecurityEventInput[],
+    context?: ConnectorContext,
+  ): Promise<IngestResult> {
     const trustedTargets = await this.repo.listTrustedTargets();
     let events = await this.repo.listEvents();
     let incidents = await this.repo.listIncidents();
+    let connectors = await this.repo.listConnectors();
 
-    for (const connector of new Set(inputs.map((input) => input.connector))) {
-      await this.repo.touchConnector(connector, "connector");
+    const watchedInputs = context
+      ? inputs.filter((input) => context.watchPreferences[input.eventType] !== false)
+      : inputs;
+    const ignored = inputs.length - watchedInputs.length;
+
+    if (context) {
+      await this.repo.touchConnector(context.connectorId);
+      connectors = connectors.map((item) =>
+        item.id === context.connectorId
+          ? { ...item, lastSeenAt: new Date().toISOString(), status: "connected" as const }
+          : item,
+      );
+    } else {
+      for (const name of new Set(
+        watchedInputs.map((input) => input.connector ?? "manual"),
+      )) {
+        const connector = connectors.find((item) => item.name === name);
+        if (connector) await this.repo.touchConnector(connector.id);
+      }
     }
 
     const incidentIds: string[] = [];
     const eventIds: string[] = [];
 
-    for (const input of inputs) {
+    for (const input of watchedInputs) {
+      const connectorId = context?.connectorId ?? input.connectorId ?? null;
+      const connector = connectors.find((item) => item.id === connectorId);
       const event: StoredEvent = await this.repo.insertEvent({
+        connectorId,
         externalId: input.externalId ?? null,
-        connector: input.connector,
-        source: input.source,
+        connector: context?.connectorName ?? input.connector ?? "manual",
+        source: input.source ?? "watchr",
         eventType: input.eventType,
         actor: input.actor ?? null,
         ip: input.ip ?? null,
@@ -164,20 +211,13 @@ export class WatchrService {
           },
         });
 
-        const analysis = await this.agent.analyze(
-          candidate,
-          event,
-          trustedTargets,
-        );
-
+        const analysis = await this.agent.analyze(candidate, event, trustedTargets);
         incident = await this.repo.updateIncident(incident.id, {
           summary: analysis.explanation,
           agentProvider: analysis.provider,
           updatedAt: new Date().toISOString(),
         });
-        incidents = incidents.map((item) =>
-          item.id === incident.id ? incident : item,
-        );
+        incidents = incidents.map((item) => (item.id === incident.id ? incident : item));
 
         await this.repo.insertAudit({
           incidentId: incident.id,
@@ -192,7 +232,6 @@ export class WatchrService {
         });
 
         const createdActions: ProposedAction[] = [];
-
         for (const proposal of analysis.proposedActions) {
           const guard = evaluateAction({
             actionType: proposal.actionType,
@@ -210,9 +249,13 @@ export class WatchrService {
                 : "denied";
           const now = new Date().toISOString();
           const autoHandled = guard.outcome === "allow";
+          const deliveryStatus: DeliveryStatus = autoHandled
+            ? deliveryForAction(proposal.actionType, connector)
+            : "not_applicable";
 
           const action = await this.repo.insertAction({
             incidentId: incident.id,
+            connectorId,
             actionType: proposal.actionType,
             target: proposal.target,
             rationale: proposal.rationale,
@@ -221,6 +264,9 @@ export class WatchrService {
             status,
             requiresApproval: guard.requiresApproval,
             guardReason: guard.reason,
+            deliveryStatus,
+            deliveredAt: null,
+            deliveryError: null,
             decidedBy: autoHandled ? "Watchr Action Guard" : null,
             decidedAt: autoHandled ? now : null,
             executedAt: autoHandled ? now : null,
@@ -238,6 +284,7 @@ export class WatchrService {
               target: action.target,
               outcome: guard.outcome,
               confidence: candidate.confidence,
+              deliveryStatus,
             },
           });
         }
@@ -258,9 +305,7 @@ export class WatchrService {
           status: nextStatus,
           updatedAt: new Date().toISOString(),
         });
-        incidents = incidents.map((item) =>
-          item.id === incident.id ? incident : item,
-        );
+        incidents = incidents.map((item) => (item.id === incident.id ? incident : item));
 
         await this.repo.insertAudit({
           incidentId: incident.id,
@@ -274,7 +319,8 @@ export class WatchrService {
     }
 
     return {
-      accepted: inputs.length,
+      accepted: watchedInputs.length,
+      ignored,
       incidentsCreated: incidentIds.length,
       incidentIds,
       eventIds,
@@ -294,14 +340,23 @@ export class WatchrService {
       throw new Error("This action is no longer waiting for approval");
     }
 
+    const connectors = await this.repo.listConnectors();
+    const connector = connectors.find((item) => item.id === existing.connectorId);
     const now = new Date().toISOString();
     const approved = decision === "approve";
+    const deliveryStatus: DeliveryStatus = approved
+      ? deliveryForAction(existing.actionType, connector)
+      : "not_applicable";
+
     const action = await this.repo.updateAction(actionId, {
       status: approved ? "approved" : "rejected",
       decidedBy: actor,
       decidedAt: now,
       executedAt: approved ? now : null,
       guardReason: `${existing.guardReason} Admin ${actor} ${approved ? "approved" : "stopped"} this action.`,
+      deliveryStatus,
+      deliveredAt: null,
+      deliveryError: null,
     });
 
     await this.repo.insertAudit({
@@ -310,9 +365,9 @@ export class WatchrService {
       actor,
       eventType: approved ? "admin.approved" : "admin.stopped",
       message: approved
-        ? `Admin ${actor} approved ${actionLabel(action.actionType)} on ${action.target}. Action executed in the simulated environment.`
+        ? `Admin ${actor} approved ${actionLabel(action.actionType)} on ${action.target}. ${deliveryStatus === "queued" ? "Action queued for the company connector." : "Action recorded in simulated mode."}`
         : `Admin ${actor} stopped ${actionLabel(action.actionType)} on ${action.target}.`,
-      metadata: { decision, reason: reason ?? null, simulated: true },
+      metadata: { decision, reason: reason ?? null, deliveryStatus },
     });
 
     const allActions = await this.repo.listActions();
@@ -333,7 +388,6 @@ export class WatchrService {
       status: nextStatus,
       updatedAt: new Date().toISOString(),
     });
-
     await this.repo.insertAudit({
       incidentId: incident.id,
       actionId: null,
@@ -342,12 +396,126 @@ export class WatchrService {
       message: `Incident marked ${nextStatus}.`,
       metadata: { status: nextStatus },
     });
-
     return { action, incident };
+  }
+
+  async queuedActionsForConnector(connectorId: string): Promise<ProposedAction[]> {
+    const actions = await this.repo.listActions();
+    return actions.filter(
+      (item) => item.connectorId === connectorId && item.deliveryStatus === "queued",
+    );
+  }
+
+  async acknowledgeDelivery(
+    actionId: string,
+    connectorId: string,
+    outcome: "delivered" | "failed",
+    error?: string,
+  ): Promise<ProposedAction> {
+    const actions = await this.repo.listActions();
+    const action = actions.find((item) => item.id === actionId);
+    if (!action) throw new Error("Action not found");
+    if (action.connectorId !== connectorId) throw new Error("Connector mismatch");
+    const updated = await this.repo.updateAction(actionId, {
+      deliveryStatus: outcome,
+      deliveredAt: outcome === "delivered" ? new Date().toISOString() : null,
+      deliveryError: outcome === "failed" ? (error ?? "Connector failed to execute") : null,
+    });
+    await this.repo.insertAudit({
+      incidentId: updated.incidentId,
+      actionId: updated.id,
+      actor: "Watchr Connector",
+      eventType: outcome === "delivered" ? "action.delivered" : "action.delivery_failed",
+      message:
+        outcome === "delivered"
+          ? `Connector executed ${actionLabel(updated.actionType)} on ${updated.target}.`
+          : `Connector could not execute ${actionLabel(updated.actionType)} on ${updated.target}: ${error ?? "unknown error"}.`,
+      metadata: { connectorId, outcome, error: error ?? null },
+    });
+    return updated;
   }
 
   async runScenario(name: ScenarioName): Promise<IngestResult> {
     return this.ingest(getScenarioEvents(name));
+  }
+
+  async createConnector(input: CreateConnectorInput): Promise<Connector> {
+    return this.repo.createConnector(input);
+  }
+
+  async updateConnector(id: string, patch: UpdateConnectorPatch): Promise<Connector> {
+    return this.repo.updateConnector(id, patch);
+  }
+
+  async deleteConnector(id: string): Promise<void> {
+    await this.repo.deleteConnector(id);
+  }
+
+  async findConnectorByPairingHash(codeHash: string) {
+    return this.repo.findConnectorByPairingHash(codeHash);
+  }
+
+  async findConnectorByTokenHash(tokenHash: string): Promise<ConnectorContext | null> {
+    return this.repo.findConnectorByTokenHash(tokenHash);
+  }
+
+  async pairConnector(
+    connectorId: string,
+    tokenHash: string,
+    connectorName: string,
+  ): Promise<Connector> {
+    const connector = await this.repo.updateConnector(connectorId, {
+      tokenHash,
+      pairingCodeHash: null,
+      pairingExpiresAt: null,
+      pairedAt: new Date().toISOString(),
+      lastSeenAt: new Date().toISOString(),
+      status: "connected",
+    });
+    await this.repo.insertAudit({
+      incidentId: null,
+      actionId: null,
+      actor: "Watchr Connector",
+      eventType: "connector.paired",
+      message: `${connectorName} paired successfully.`,
+      metadata: { connectorId },
+    });
+    return connector;
+  }
+
+  async updateOnboardingCompleted(): Promise<void> {
+    await this.repo.updateOrganization({ onboardingCompleted: true });
+  }
+
+  async updateOrganization(
+    patch: Parameters<WatchrRepository["updateOrganization"]>[0],
+  ) {
+    return this.repo.updateOrganization(patch);
+  }
+
+  async updateMember(
+    userId: string,
+    patch: Parameters<WatchrRepository["updateMember"]>[1],
+  ) {
+    return this.repo.updateMember(userId, patch);
+  }
+
+  async addMember(input: Parameters<WatchrRepository["addMember"]>[0]) {
+    return this.repo.addMember(input);
+  }
+
+  async removeMember(userId: string): Promise<void> {
+    await this.repo.removeMember(userId);
+  }
+
+  async addTrustedTarget(
+    input: Parameters<WatchrRepository["addTrustedTarget"]>[0],
+  ) {
+    return this.repo.addTrustedTarget(input);
+  }
+
+  async removeTrustedTarget(id: string): Promise<void> {
+    await this.repo.removeTrustedTarget(id);
   }
 
   async resetDemo(): Promise<void> {
