@@ -33,10 +33,11 @@ Last updated: December 16, 2026.
 - [x] Member cannot manage connectors.
 - [x] A second company cannot see the first company's events, incidents, company name, or safe list.
 - [x] Mobile 390px overview renders correctly.
+- [x] Production smoke test passed: fresh public sign-up, onboarding, connector pairing, real event ingestion, Protect queue/delivery, Demo Lab, Settings save, and mobile 390px.
 
 ## Live resources
 
-- GitHub: https://github.com/EternalAcee/watchr-ai (will be public with MIT License)
+- GitHub: https://github.com/EternalAcee/watchr-ai (public, MIT License)
 - Production: https://watchr-ai.vercel.app
 - Vercel project: `watchr-ai` in `eternalacee-3418` (Hobby)
 - Supabase project: `watchr-ai`, ref `coilfndaanniabzfsrzk`, region `eu-west-1`
