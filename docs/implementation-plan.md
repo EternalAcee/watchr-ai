@@ -19,7 +19,7 @@ Watchr AI is an open-source, Nexus-powered real-time security agent for companie
 `/onboarding` is a three-step guided flow:
 
 1. Choose what Watchr should watch (select all or categories).
-2. Create a connector and a one-time pairing code; run the copyable Watchr Connector command; send a test event.
+2. Create a pairing code and connect the app backend using **Supabase**, **Firebase**, or **Node / Next.js**; real events appear automatically, with no test-event gate. The old log-file command is under **Advanced**.
 3. Review Monitor/Protect mode and enter the control room.
 
 ### Control room sections
@@ -38,15 +38,19 @@ Watchr AI is an open-source, Nexus-powered real-time security agent for companie
 
 - `POST /api/connectors` creates a connector and hashed one-time pairing code.
 - `POST /api/connectors/pair` exchanges a valid unexpired code for a long-lived connector token; only its hash is stored.
-- `public/watchr-connector.mjs` is a dependency-free Node.js script that downloads via the copyable command, pairs, tails a log file, sends events to `/api/events`, and polls `/api/connector/commands`.
+- `POST /api/connectors/[id]/token` issues a server token for Supabase/Firebase serverless setups.
+- `packages/watchr-connect` is the universal server-side connector package. It pairs with a code or uses a token, sends events to `/api/events`, polls `/api/connector/commands`, calls the app's `onAction` handler, and acknowledges delivery. Hosted copies are at `/watchr-connect.tgz` and `/watchr-connect.mjs`.
+- `examples/supabase`, `examples/firebase`, and `examples/node-backend` show real integrations, including real Protect-mode action handlers.
+- `public/watchr-connector.mjs` remains the Advanced log-file connector for servers.
 - `POST /api/events` authenticates the connector token, applies its watch preferences, and stores events under that connector's organization.
 
 ### Protect mode delivery
 
 - In Monitor mode, actions stay simulated.
-- In Protect mode, auto-allowed or admin-approved `block_ip`, `block_domain`, and `lock_account` actions are queued for the connector.
-- The connector applies them locally (`watchr-blocklist.txt` / `watchr-locked-accounts.txt`) and acknowledges delivery.
-- Other high-impact actions never execute automatically in the connector.
+- In Protect mode, auto-allowed or admin-approved `block_ip`, `block_domain`, and `lock_account` actions are queued for Watchr Connect.
+- `watchr-connect` calls the backend's `onAction(action)` handler (real firewall/auth/database logic in the app), then acknowledges delivered or failed.
+- Without an `onAction` handler, it falls back to local `watchr-blocklist.txt` / `watchr-locked-accounts.txt` files.
+- Other high-impact actions are not executed automatically by the connector.
 
 ### Nexus agent
 

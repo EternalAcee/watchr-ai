@@ -7,13 +7,13 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Copy,
   Loader2,
   Monitor,
   Radar,
   ShieldCheck,
   ShieldAlert,
 } from "lucide-react";
+import { WatchrConnectInstructions } from "@/components/watchr-connect-instructions";
 import {
   allWatchPreferences,
   industryWatchPreferences,
@@ -29,7 +29,6 @@ interface CreatedConnector {
   mode: ConnectorMode;
   pairingCode: string;
   pairingExpiresAt: string;
-  command: string;
 }
 
 export function OnboardingWizard({
@@ -37,11 +36,13 @@ export function OnboardingWizard({
   industry,
   defaultMode,
   initialConnectors,
+  baseUrl,
 }: {
   orgName: string;
   industry: string;
   defaultMode: ConnectorMode;
   initialConnectors: Connector[];
+  baseUrl: string;
 }) {
   const router = useRouter();
   const [step, setStep] = useState<1 | 2 | 3>(initialConnectors.length > 0 ? 2 : 1);
@@ -56,7 +57,6 @@ export function OnboardingWizard({
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const allSelected = Object.values(preferences).every(Boolean);
@@ -97,29 +97,26 @@ export function OnboardingWizard({
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ name: connectorName, mode, watchPreferences: preferences }),
       });
-      const data = (await response.json()) as CreatedConnector & { error?: string };
-      if (!response.ok) throw new Error(data.error ?? "Could not create connector");
-      setCreated(data);
+      const data = (await response.json()) as {
+        connector?: { id: string; name: string };
+        pairingCode?: string;
+        pairingExpiresAt?: string;
+        error?: string;
+      };
+      if (!response.ok || !data.connector || !data.pairingCode) {
+        throw new Error(data.error ?? "Could not create connector");
+      }
+      setCreated({
+        id: data.connector.id,
+        name: data.connector.name,
+        mode,
+        pairingCode: data.pairingCode,
+        pairingExpiresAt: data.pairingExpiresAt ?? "",
+      });
       setConnected(false);
       setStep(2);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not create connector");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function sendTestEvent() {
-    if (!created) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const response = await fetch(`/api/connectors/${created.id}/test`, { method: "POST" });
-      const data = (await response.json()) as { error?: string };
-      if (!response.ok) throw new Error(data.error ?? "Test event failed");
-      setConnected(true);
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Test event failed");
     } finally {
       setBusy(false);
     }
@@ -139,17 +136,6 @@ export function OnboardingWizard({
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not finish onboarding");
       setBusy(false);
-    }
-  }
-
-  async function copyCommand() {
-    if (!created) return;
-    try {
-      await navigator.clipboard.writeText(created.command);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setError("Copy failed. Select the command and copy it manually.");
     }
   }
 
@@ -285,18 +271,19 @@ export function OnboardingWizard({
           {step === 2 ? (
             <div>
               <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#9ff06b]">
-                Step 2 of 3 · Connect your app/server
+                Step 2 of 3 · Connect your app
               </p>
               <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em]">
-                Give Watchr eyes on your app.
+                Connect your app to Watchr.
               </h1>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-white/45">
-                The Watchr Connector runs on the computer or server where your app
-                runs. It reads your security activity and sends it to this workspace.
+                Watchr Connect runs inside your app&apos;s backend—Supabase, Firebase,
+                or your own server. Once connected, real security events appear
+                automatically. There is no test step to complete.
               </p>
 
               {!created ? (
-                <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_0.9fr]">
+                <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-[1fr_0.9fr]">
                   <div className="space-y-4">
                     <div>
                       <label htmlFor="connector-name" className="text-xs font-medium text-white/60">
@@ -311,7 +298,7 @@ export function OnboardingWizard({
                     </div>
                     <div>
                       <p className="text-xs font-medium text-white/60">How should Watchr respond?</p>
-                      <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                      <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <button
                           type="button"
                           onClick={() => setMode("monitor")}
@@ -328,7 +315,7 @@ export function OnboardingWizard({
                         >
                           <ShieldAlert className="size-4 text-amber-200" aria-hidden />
                           <p className="mt-2 text-sm font-medium text-white">Protect</p>
-                          <p className="mt-1 text-xs leading-5 text-white/40">Connector can apply approved blocks and locks.</p>
+                          <p className="mt-1 text-xs leading-5 text-white/40">Connector runs your app&apos;s block/lock handler.</p>
                         </button>
                       </div>
                     </div>
@@ -336,52 +323,27 @@ export function OnboardingWizard({
                   <div className="rounded-2xl border border-white/8 bg-black/15 p-4 text-xs leading-6 text-white/42">
                     <p className="flex items-center gap-2 font-medium text-white/75">
                       <ShieldCheck className="size-4 text-[#9ff06b]" aria-hidden />
-                      What you will do next
+                      How connecting works
                     </p>
                     <ol className="mt-3 list-decimal space-y-2 pl-4">
                       <li>Click <strong className="text-white/75">Create pairing code</strong>.</li>
-                      <li>Run the one-line command on your app server.</li>
-                      <li>Enter the short code when the connector asks.</li>
-                      <li>Choose the log file your app writes.</li>
+                      <li>Choose <strong className="text-white/75">Supabase</strong>, <strong className="text-white/75">Firebase</strong>, or <strong className="text-white/75">Node / Next.js</strong> and add the short connector code to your backend.</li>
+                      <li>Start your app. Real events appear in Watchr automatically.</li>
                     </ol>
+                    <p className="mt-3 text-[11px] text-white/30">
+                      The old log-file terminal command is under Advanced.
+                    </p>
                   </div>
                 </div>
               ) : (
                 <div className="mt-6 space-y-5">
-                  <div className="rounded-2xl border border-[#9ff06b]/25 bg-[#9ff06b]/[0.055] p-5 text-center">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#b8ff88]">
-                      Your one-time pairing code
-                    </p>
-                    <p className="mt-3 font-mono text-4xl font-semibold tracking-[0.12em] text-white sm:text-5xl">
-                      {created.pairingCode}
-                    </p>
-                    <p className="mt-2 text-xs text-white/40">
-                      Expires in 10 minutes. Works once. Generate a new one if it expires.
-                    </p>
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between gap-3">
-                      <p className="text-xs font-medium text-white/60">
-                        Run this on the computer/server where your app runs
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => void copyCommand()}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-xs text-white/65 hover:text-white"
-                      >
-                        {copied ? <Check className="size-3.5 text-[#9ff06b]" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
-                        {copied ? "Copied" : "Copy command"}
-                      </button>
-                    </div>
-                    <pre className="mt-2 overflow-x-auto rounded-xl border border-white/8 bg-black/30 p-3.5 font-mono text-[11px] leading-6 text-[#c6d4cc]">
-                      {created.command}
-                    </pre>
-                    <p className="mt-2 text-xs leading-5 text-white/35">
-                      The connector will ask for the code above, then ask which log file
-                      to watch. No URL or token typing.
-                    </p>
-                  </div>
+                  <WatchrConnectInstructions
+                    connectorId={created.id}
+                    connectorName={created.name}
+                    pairingCode={created.pairingCode}
+                    pairingExpiresAt={created.pairingExpiresAt}
+                    baseUrl={baseUrl}
+                  />
 
                   <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/8 bg-black/15 p-4">
                     <span className={`grid size-9 place-items-center rounded-xl border ${connected ? "border-emerald-400/25 bg-emerald-400/10 text-emerald-200" : "border-amber-300/25 bg-amber-300/10 text-amber-100"}`}>
@@ -389,25 +351,14 @@ export function OnboardingWizard({
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium text-white">
-                        {connected ? "Connection verified" : "Waiting for your connector or test event…"}
+                        {connected ? "Connected — real events are arriving" : "Waiting for real events from your app"}
                       </p>
                       <p className="text-xs text-white/38">
                         {connected
-                          ? "Watchr received an event from this workspace."
-                          : "Run the connector, or send a test event to check the pipeline."}
+                          ? "Your company's live feed will show activity as it happens."
+                          : "No test event is needed. Start your app and the first real event will appear automatically."}
                       </p>
                     </div>
-                    {!connected ? (
-                      <button
-                        type="button"
-                        onClick={() => void sendTestEvent()}
-                        disabled={busy}
-                        className="inline-flex h-9 items-center gap-2 rounded-lg border border-white/12 bg-white/[0.04] px-3 text-xs font-medium text-white/75 hover:text-white disabled:opacity-50"
-                      >
-                        {busy ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : null}
-                        Send test event
-                      </button>
-                    ) : null}
                   </div>
                 </div>
               )}

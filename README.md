@@ -8,9 +8,11 @@
 
 - **Public sign-up** with searchable company role and industry/niche (including Blockchain & Crypto)
 - **Separate company workspace** for every new user, with Row Level Security so companies cannot see each other's data
-- **Beginner onboarding**: choose what to watch → create a one-time pairing code → run the Watchr Connector → send test event → choose Monitor or Protect
+- **Beginner onboarding**: choose what to watch → create a pairing code → connect via Supabase, Firebase, or Node/Next → real events appear automatically (no test-event gate)
 - **Separate control-room sections**: Overview, Live Events, Incidents, Approvals, Audit Trail, Connectors, Safe List, Settings, and a separate Demo Lab sandbox
-- **Watchr Connector** (standalone Node.js script) that pairs with a short code, tails a log file, sends real events, and applies approved blocks/locks in Protect mode
+- **Watchr Connect** server-side package (`packages/watchr-connect`) that pairs with a short code, sends real events from any backend, and runs the app's Protect-mode `onAction` handler for real blocks/locks
+- **Supabase & Firebase adapters first**: ready examples in `examples/supabase` and `examples/firebase`; Node/Next example in `examples/node-backend`
+- **Advanced log-file connector** (`public/watchr-connector.mjs`) remains available for servers that only expose log files
 - **Nexus agent adapter** with deterministic rules fallback (no Gemini key needed)
 - **Action Guard**: auto-allows low-risk reversible actions, pauses high-risk actions, denies trusted targets, and records admin overrides
 - **Settings**: company profile, industry, timezone, default response mode, personal profile, password change, team members with roles/access, and teammate temporary-password invites
@@ -50,16 +52,19 @@ Apply in order with `supabase db push --remote --yes` or the Supabase SQL editor
 1. `supabase/migrations/0001_init.sql`
 2. `supabase/migrations/0002_multitenant_onboarding.sql`
 3. `supabase/migrations/0003_connector_status.sql`
+4. `supabase/migrations/0004_allow_duplicate_connector_names.sql`
 
-## Connect a real app/server
+## Connect an app with Watchr Connect
 
 1. Sign up at `/signup`.
 2. Complete onboarding and create a pairing code in **Connectors**.
-3. On the computer/server where the app runs, run the copyable command from Watchr (downloads `watchr-connector.mjs` and starts pairing).
-4. Enter the short pairing code when asked, then choose the log file to watch.
-5. Append or write JSON events (or plain-text log lines) to that file. Watchr shows them in **Live Events**.
+3. Choose **Supabase**, **Firebase**, or **Node / Next.js**:
+   - Supabase: generate the server secret and deploy `examples/supabase/functions/watchr/index.ts`.
+   - Firebase: generate the server secret and deploy `examples/firebase/functions/index.js`.
+   - Node / Next.js: `npm install https://watchr-ai.vercel.app/watchr-connect.tgz` and add the snippet from Watchr.
+4. Start sending real events from the app backend. They appear automatically in **Live Events**.
 
-In **Monitor** mode, actions stay simulated. In **Protect** mode, approved or auto-allowed `block_ip`, `block_domain`, and `lock_account` actions are queued for the connector. The connector writes them to `watchr-blocklist.txt` or `watchr-locked-accounts.txt` in its working folder, and acknowledges delivery back to Watchr. Other destructive action types are never executed automatically by the connector.
+In **Monitor** mode, actions stay simulated. In **Protect** mode, approved or auto-allowed `block_ip`, `block_domain`, and `lock_account` actions are queued for Watchr Connect. The connector calls your backend's `onAction(action)` handler, where the app performs the real block/lock, then acknowledges delivery back to Watchr. If no handler is provided, it falls back to local blocklist/locked-account files. The old log-file terminal connector is under **Advanced** in onboarding/Connectors.
 
 ## Nexus Auto agent
 

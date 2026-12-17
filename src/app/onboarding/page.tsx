@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
+import { headers } from "next/headers";
 import { getAdminSession } from "@/lib/watchr/auth";
 import { getWatchrService } from "@/lib/watchr/store";
 import { OnboardingWizard } from "./onboarding-wizard";
@@ -14,12 +15,19 @@ export default async function OnboardingPage() {
   if (session.onboardingCompleted) redirect("/admin");
 
   const state = await getWatchrService(session.orgId).getState();
+  const headerStore = await headers();
+  const host = headerStore.get("x-forwarded-host") ?? headerStore.get("host");
+  const proto = headerStore.get("x-forwarded-proto") ?? "https";
+  const baseUrl = host
+    ? `${proto}://${host}`
+    : (process.env.NEXT_PUBLIC_APP_URL ?? "https://watchr-ai.vercel.app");
   return (
     <OnboardingWizard
       orgName={state.org.name}
       industry={state.org.industry}
       defaultMode={state.org.defaultMode}
       initialConnectors={state.connectors}
+      baseUrl={baseUrl}
     />
   );
 }

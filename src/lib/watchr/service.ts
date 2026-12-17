@@ -469,8 +469,6 @@ export class WatchrService {
       pairingCodeHash: null,
       pairingExpiresAt: null,
       pairedAt: new Date().toISOString(),
-      lastSeenAt: new Date().toISOString(),
-      status: "connected",
     });
     await this.repo.insertAudit({
       incidentId: null,

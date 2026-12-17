@@ -21,6 +21,10 @@ Last updated: December 16, 2026.
 - [x] Throwaway verification accounts and companies removed; Acme Demo Shop and Maya left intact.
 - [x] Production verified: Demo Lab incident shows `Agent · nexus` with a live Nexus Auto explanation.
 - [x] Production verified: signed-in `/signup` shows the Switch account screen and signs out to the public sign-up form.
+- [x] Watchr Connect server package (`packages/watchr-connect`) with pairing, event sending, command polling, and `onAction` Protect handler.
+- [x] Supabase, Firebase, and Node/Next examples and onboarding snippets; Supabase & Firebase are first-class tabs.
+- [x] Onboarding no longer requires a test event; real events mark the connector connected automatically.
+- [x] Local integration verified: Supabase onboarding secret → `watchr-connect` sent 8 events → Nexus explained incident → Protect handler received `lock_account` and `block_ip` → dashboard showed `Delivered to connector`.
 - [x] MIT License and open-source repository setup.
 - [x] Mobile layout fixed and verified at 390px with no page-level horizontal overflow.
 

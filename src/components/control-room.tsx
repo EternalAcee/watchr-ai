@@ -17,7 +17,6 @@ import {
   Check,
   CheckCircle2,
   ChevronRight,
-  Copy,
   FileDown,
   KeyRound,
   Link2,
@@ -44,6 +43,7 @@ import {
 } from "lucide-react";
 import { signOutAction } from "@/app/login/actions";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { WatchrConnectInstructions } from "./watchr-connect-instructions";
 import {
   allWatchPreferences,
   connectorModes,
@@ -475,22 +475,21 @@ function WatchSelector({ value, onChange }: { value: WatchPreferences; onChange:
 }
 
 function ConnectorsView({ state, refresh, canManage }: { state: WatchrState; refresh: () => Promise<void>; canManage: boolean }) {
-  const [name, setName] = useState("My app/server");
+  const [name, setName] = useState("My app");
   const [mode, setMode] = useState<ConnectorMode>(state.org.defaultMode);
   const [preferences, setPreferences] = useState<WatchPreferences>(() => allWatchPreferences(true));
-  const [created, setCreated] = useState<{ id: string; pairingCode: string; pairingExpiresAt: string; command: string } | null>(null);
+  const [created, setCreated] = useState<{ id: string; name: string; pairingCode: string; pairingExpiresAt: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
 
   async function createConnector() {
     setBusy(true);
     setMessage(null);
     try {
       const response = await fetch("/api/connectors", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name, mode, watchPreferences: preferences }) });
-      const data = (await response.json()) as { id?: string; connector?: { id: string }; pairingCode?: string; pairingExpiresAt?: string; command?: string; error?: string };
+      const data = (await response.json()) as { connector?: { id: string; name: string }; pairingCode?: string; pairingExpiresAt?: string; error?: string };
       if (!response.ok) throw new Error(data.error ?? "Could not create connector");
-      setCreated({ id: data.connector?.id ?? data.id ?? "", pairingCode: data.pairingCode ?? "", pairingExpiresAt: data.pairingExpiresAt ?? "", command: data.command ?? "" });
+      setCreated({ id: data.connector?.id ?? "", name: data.connector?.name ?? name, pairingCode: data.pairingCode ?? "", pairingExpiresAt: data.pairingExpiresAt ?? "" });
       await refresh();
     } catch (caught) { setMessage(caught instanceof Error ? caught.message : "Could not create connector"); } finally { setBusy(false); }
   }
@@ -502,17 +501,6 @@ function ConnectorsView({ state, refresh, canManage }: { state: WatchrState; ref
     await refresh();
   }
 
-  async function testConnector(id: string) {
-    setBusy(true); setMessage(null);
-    try {
-      const response = await fetch(`/api/connectors/${id}/test`, { method: "POST" });
-      const data = (await response.json()) as { error?: string };
-      if (!response.ok) throw new Error(data.error ?? "Test failed");
-      setMessage("Test event received. Your connector is wired correctly.");
-      await refresh();
-    } catch (caught) { setMessage(caught instanceof Error ? caught.message : "Test failed"); } finally { setBusy(false); }
-  }
-
   async function deleteConnector(id: string) {
     if (!window.confirm("Remove this connector? Its pairing and queued actions will stop.")) return;
     const response = await fetch(`/api/connectors/${id}`, { method: "DELETE" });
@@ -521,38 +509,37 @@ function ConnectorsView({ state, refresh, canManage }: { state: WatchrState; ref
 
   return (
     <div className="space-y-6">
-      <PageHeading eyebrow="How Watchr hears your systems" title="Connectors" description="Add the app/server you want Watchr to watch. Each connector has its own pairing code, watch list, and response mode." />
+      <PageHeading eyebrow="How Watchr hears your systems" title="Connectors" description="Connect your app's backend with one pairing code. Supabase, Firebase, and Node/Next are supported first; real events appear automatically." />
       {message ? <div className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white/65">{message}</div> : null}
       {canManage ? (
         <section className="rounded-2xl border border-white/8 bg-[#0a1410]/80 p-5">
           <div className="flex items-center gap-2"><Server className="size-4 text-[#9ff06b]" aria-hidden /><h2 className="text-sm font-semibold text-white">Add a source</h2></div>
           {!created ? (
-            <div className="mt-4 grid gap-5 lg:grid-cols-[0.9fr_1.1fr]">
+            <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-[0.9fr_1.1fr]">
               <div className="space-y-4">
                 <div><label htmlFor="new-connector-name" className="text-xs text-white/55">What are we connecting?</label><input id="new-connector-name" value={name} onChange={(event) => setName(event.target.value)} className="mt-1.5 h-10 w-full rounded-xl border border-white/10 bg-[#07100d] px-3 text-sm text-white outline-none focus:border-[#9ff06b]/60" /></div>
-                <div><p className="text-xs text-white/55">How should Watchr respond?</p><div className="mt-2 grid grid-cols-2 gap-2">{(connectorModes as readonly ConnectorMode[]).map((item) => <button key={item} type="button" onClick={() => setMode(item)} className={`rounded-xl border p-3 text-left ${mode === item ? "border-[#9ff06b]/30 bg-[#9ff06b]/[0.06]" : "border-white/8 bg-black/15"}`}><Monitor className="size-4 text-[#9ff06b]" aria-hidden /><p className="mt-1.5 text-xs font-medium text-white">{item === "monitor" ? "Monitor" : "Protect"}</p><p className="mt-0.5 text-[10px] leading-4 text-white/38">{item === "monitor" ? "Watch and alert. Actions stay simulated." : "Queue approved blocks/locks for the connector."}</p></button>)}</div></div>
+                <div><p className="text-xs text-white/55">How should Watchr respond?</p><div className="mt-2 grid grid-cols-2 gap-2">{(connectorModes as readonly ConnectorMode[]).map((item) => <button key={item} type="button" onClick={() => setMode(item)} className={`rounded-xl border p-3 text-left ${mode === item ? "border-[#9ff06b]/30 bg-[#9ff06b]/[0.06]" : "border-white/8 bg-black/15"}`}><Monitor className="size-4 text-[#9ff06b]" aria-hidden /><p className="mt-1.5 text-xs font-medium text-white">{item === "monitor" ? "Monitor" : "Protect"}</p><p className="mt-0.5 text-[10px] leading-4 text-white/38">{item === "monitor" ? "Watch and alert. Actions stay simulated." : "Connector runs your app's block/lock handler."}</p></button>)}</div></div>
               </div>
               <div><p className="mb-2 text-xs text-white/55">What should this source watch?</p><WatchSelector value={preferences} onChange={setPreferences} /></div>
               <div className="lg:col-span-2"><button type="button" onClick={() => void createConnector()} disabled={busy || !name.trim() || !Object.values(preferences).some(Boolean)} className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#9ff06b] px-4 text-sm font-semibold text-[#07100d] hover:bg-[#b8ff88] disabled:opacity-45">{busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <KeyRound className="size-4" aria-hidden />}Create pairing code</button></div>
             </div>
           ) : (
             <div className="mt-4 space-y-4">
-              <div className="rounded-2xl border border-[#9ff06b]/25 bg-[#9ff06b]/[0.055] p-5 text-center"><p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#b8ff88]">One-time pairing code</p><p className="mt-2 font-mono text-4xl font-semibold tracking-[0.12em] text-white">{created.pairingCode}</p><p className="mt-2 text-xs text-white/40">Expires {formatTime(created.pairingExpiresAt)} UTC · single use</p></div>
-              <div className="rounded-2xl border border-white/8 bg-black/15 p-4"><div className="flex items-center justify-between gap-3"><p className="text-xs text-white/55">Run on the computer/server where your app runs</p><button type="button" onClick={async () => { await navigator.clipboard.writeText(created.command); setCopied(true); setTimeout(() => setCopied(false), 1800); }} className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs text-white/65">{copied ? <Check className="size-3.5 text-[#9ff06b]" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}{copied ? "Copied" : "Copy command"}</button></div><pre className="mt-2 overflow-x-auto rounded-xl border border-white/8 bg-black/30 p-3 font-mono text-[11px] leading-6 text-[#c6d4cc]">{created.command}</pre><p className="mt-2 text-xs text-white/35">The connector asks for this code, then asks which log file to watch. No URL or token typing.</p></div>
-              <div className="flex flex-wrap gap-2"><button type="button" onClick={() => void testConnector(created.id)} disabled={busy} className="inline-flex h-9 items-center gap-2 rounded-lg border border-white/12 bg-white/[0.04] px-3 text-xs text-white/75">{busy ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : null}Send test event</button><button type="button" onClick={() => setCreated(null)} className="inline-flex h-9 items-center rounded-lg px-3 text-xs text-white/45">Create another</button></div>
+              <WatchrConnectInstructions connectorId={created.id} connectorName={created.name} pairingCode={created.pairingCode} pairingExpiresAt={created.pairingExpiresAt} baseUrl={process.env.NEXT_PUBLIC_APP_URL || "https://watchr-ai.vercel.app"} />
+              <button type="button" onClick={() => setCreated(null)} className="inline-flex h-9 items-center rounded-lg border border-white/10 px-3 text-xs text-white/55 hover:text-white">Create another connector</button>
             </div>
           )}
         </section>
       ) : null}
       <section className="space-y-3">
         <div className="flex items-center justify-between"><h2 className="text-sm font-semibold text-white">Your connectors</h2><span className="font-mono text-[10px] text-white/30">{state.connectors.length} total</span></div>
-        {!state.connectors.length ? <div className="rounded-2xl border border-dashed border-white/10 p-8 text-center text-sm text-white/35">No connectors yet. Add your first app/server above.</div> : state.connectors.map((connector) => <ConnectorCard key={connector.id} connector={connector} onUpdate={updateConnector} onTest={testConnector} onDelete={deleteConnector} canManage={canManage} busy={busy} />)}
+        {!state.connectors.length ? <div className="rounded-2xl border border-dashed border-white/10 p-8 text-center text-sm text-white/35">No connectors yet. Add your first app above.</div> : state.connectors.map((connector) => <ConnectorCard key={connector.id} connector={connector} onUpdate={updateConnector} onDelete={deleteConnector} canManage={canManage} />)}
       </section>
     </div>
   );
 }
 
-function ConnectorCard({ connector, onUpdate, onTest, onDelete, canManage, busy }: { connector: Connector; onUpdate: (id: string, patch: Record<string, unknown>) => Promise<void>; onTest: (id: string) => Promise<void>; onDelete: (id: string) => Promise<void>; canManage: boolean; busy: boolean }) {
+function ConnectorCard({ connector, onUpdate, onDelete, canManage }: { connector: Connector; onUpdate: (id: string, patch: Record<string, unknown>) => Promise<void>; onDelete: (id: string) => Promise<void>; canManage: boolean }) {
   const [prefs, setPrefs] = useState(connector.watchPreferences);
   const [editing, setEditing] = useState(false);
   const statusStyle = connector.status === "connected" ? "border-emerald-400/25 bg-emerald-400/10 text-emerald-200" : connector.status === "waiting" ? "border-amber-300/25 bg-amber-300/10 text-amber-100" : "border-white/15 bg-white/5 text-white/45";
@@ -565,7 +552,6 @@ function ConnectorCard({ connector, onUpdate, onTest, onDelete, canManage, busy 
       <div className="mt-3 flex flex-wrap gap-1.5">{watchCategoryGroups.map((group) => { const on = group.types.every((type) => connector.watchPreferences[type]); return <span key={group.id} className={`rounded-md border px-2 py-0.5 text-[10px] ${on ? "border-[#9ff06b]/18 bg-[#9ff06b]/5 text-[#b8ff88]" : "border-white/8 text-white/25"}`}>{group.title}</span>; })}</div>
       {canManage ? (
         <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-white/6 pt-3">
-          <button type="button" onClick={() => void onTest(connector.id)} disabled={busy} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/10 px-2.5 text-xs text-white/60 hover:text-white disabled:opacity-50">Send test event</button>
           <button type="button" onClick={() => void onUpdate(connector.id, { mode: connector.mode === "monitor" ? "protect" : "monitor" })} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/10 px-2.5 text-xs text-white/60 hover:text-white">{connector.mode === "monitor" ? "Turn on Protect" : "Switch to Monitor"}</button>
           <button type="button" onClick={() => setEditing((value) => !value)} className="inline-flex h-8 items-center rounded-lg px-2.5 text-xs text-white/45 hover:text-white">{editing ? "Close watch list" : "Edit watch list"}</button>
           <button type="button" onClick={() => void onDelete(connector.id)} className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs text-red-200/50 hover:text-red-200"><Trash2 className="size-3.5" aria-hidden />Remove</button>
