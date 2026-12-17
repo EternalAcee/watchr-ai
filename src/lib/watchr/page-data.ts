@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { getAdminSession, type AdminSession } from "./auth";
 import { getWatchrService } from "./store";
-import type { WatchrState } from "./types";
+import { DEMO_ORG_ID, type WatchrState } from "./types";
 
 export interface AdminPageData {
   session: AdminSession;
@@ -16,6 +16,8 @@ export async function loadAdminPageData(): Promise<AdminPageData> {
   if (!session.orgId) redirect("/signup");
   if (!session.onboardingCompleted) redirect("/onboarding");
   const state = await getWatchrService(session.orgId).getState();
+  const isDemoSandbox = state.mode === "memory" || state.org.id === DEMO_ORG_ID;
+  if (!isDemoSandbox && state.events.length === 0) redirect("/onboarding");
   return { session, state };
 }
 

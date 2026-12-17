@@ -16,11 +16,13 @@ Watchr AI is an open-source, Nexus-powered real-time security agent for companie
 
 ### Onboarding
 
-`/onboarding` is a three-step guided flow:
+`/onboarding` is a single “Connect your app” screen:
 
-1. Choose what Watchr should watch (select all or categories).
-2. Create a pairing code and connect the app backend using **Supabase**, **Firebase**, or **Node / Next.js**; real events appear automatically, with no test-event gate. The old log-file command is under **Advanced**.
-3. Review Monitor/Protect mode and enter the control room.
+1. **Connect automatically** (recommended): downloads a Windows `.cmd` or Mac/Linux `.command` launcher, checks for Node.js, asks the user to choose their app folder, finds a `.log` file, pairs with the one-time code, and sends new events. No terminal typing.
+2. **Connect with AI**: copies one complete prompt containing the pairing code, Watchr URL, event list, and Protect `onAction` requirements into an AI coding assistant. Works for web apps, mobile apps through their backend, and managed backends.
+3. **Developer setup**: collapsed at the bottom; keeps the SDK, Supabase/Firebase snippets, and advanced terminal connector for developers who want them.
+
+Watch categories default to all enabled and remain editable in **Connectors**. The control room and `/api/onboarding/complete` require at least one real stored event; Demo Lab is only an optional sample-data preview and never unlocks a real workspace.
 
 ### Control room sections
 
@@ -29,7 +31,7 @@ Watchr AI is an open-source, Nexus-powered real-time security agent for companie
 - **Incidents** — evidence-backed alerts and agent explanations.
 - **Approvals** — only actions paused for an Allow/Stop decision.
 - **Audit Trail** — who did what, when, and why.
-- **Connectors** — add sources, pairing codes, watch preferences, mode switches, test events, removal.
+- **Connectors** — connect another app with the same automatic/AI/developer choices, plus watch preferences, mode switches, and removal.
 - **Safe List** — never-block IPs, domains, and accounts.
 - **Settings** — company profile, industry, timezone, default mode, personal profile/password, team members, access levels, teammate temporary-password invites.
 - **Demo Lab** — separate Acme Demo Shop sandbox with attack, phishing, prompt-injection, normal, and reset scenarios.
@@ -40,6 +42,7 @@ Watchr AI is an open-source, Nexus-powered real-time security agent for companie
 - `POST /api/connectors/pair` exchanges a valid unexpired code for a long-lived connector token; only its hash is stored.
 - `POST /api/connectors/[id]/token` issues a server token for Supabase/Firebase serverless setups.
 - `packages/watchr-connect` is the universal server-side connector package. It pairs with a code or uses a token, sends events to `/api/events`, polls `/api/connector/commands`, calls the app's `onAction` handler, and acknowledges delivery. Hosted copies are at `/watchr-connect.tgz` and `/watchr-connect.mjs`.
+- `public/watchr-connect-agent.mjs` is the local agent behind the downloadable launcher: it chooses an app folder, finds a `.log` file, tails only new lines, and sends them through Watchr Connect.
 - `examples/supabase`, `examples/firebase`, and `examples/node-backend` show real integrations, including real Protect-mode action handlers.
 - `public/watchr-connector.mjs` remains the Advanced log-file connector for servers.
 - `POST /api/events` authenticates the connector token, applies its watch preferences, and stores events under that connector's organization.

@@ -7,7 +7,7 @@ Last updated: December 16, 2026.
 - [x] Public sign-up with company creation and owner access.
 - [x] Searchable job role and industry/niche fields, including **Blockchain & Crypto**.
 - [x] Separate company workspaces with RLS isolation.
-- [x] Onboarding wizard: what to watch → connector pairing → test event → Monitor/Protect → control room.
+- [x] Onboarding: one “Connect your app” screen (automatic launcher, AI prompt, collapsed Developer setup); dashboard locked until the first real event.
 - [x] One-time pairing codes and hashed connector tokens.
 - [x] Standalone Watchr Connector script (`public/watchr-connector.mjs`).
 - [x] Real event ingestion with per-connector watch preferences.
@@ -23,7 +23,7 @@ Last updated: December 16, 2026.
 - [x] Production verified: signed-in `/signup` shows the Switch account screen and signs out to the public sign-up form.
 - [x] Watchr Connect server package (`packages/watchr-connect`) with pairing, event sending, command polling, and `onAction` Protect handler.
 - [x] Supabase, Firebase, and Node/Next examples and onboarding snippets; Supabase & Firebase are first-class tabs.
-- [x] Onboarding no longer requires a test event; real events mark the connector connected automatically.
+- [x] No test-event gate: real events mark the connector connected automatically, and `/api/onboarding/complete` rejects completion with zero events.
 - [x] Local integration verified: Supabase onboarding secret → `watchr-connect` sent 8 events → Nexus explained incident → Protect handler received `lock_account` and `block_ip` → dashboard showed `Delivered to connector`.
 - [x] Production verified: hosted `/watchr-connect.tgz` and `/watchr-connect.mjs` return 200; Connectors onboarding generated a server secret; hosted `watchr-connect` sent 8 real events; Nexus explained the incident; Protect `onAction` received `lock_account` and `block_ip`; dashboard showed `Delivered to connector`; Demo Lab reset clean.
 - [x] MIT License and open-source repository setup.

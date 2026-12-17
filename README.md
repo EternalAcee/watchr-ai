@@ -8,9 +8,9 @@
 
 - **Public sign-up** with searchable company role and industry/niche (including Blockchain & Crypto)
 - **Separate company workspace** for every new user, with Row Level Security so companies cannot see each other's data
-- **Beginner onboarding**: choose what to watch → create a pairing code → connect via Supabase, Firebase, or Node/Next → real events appear automatically (no test-event gate)
+- **Beginner onboarding**: one “Connect your app” screen with **Connect automatically** (downloadable launcher), **Connect with AI** (one prompt), and **Developer setup** tucked at the bottom; the control room stays locked until the first real event arrives
 - **Separate control-room sections**: Overview, Live Events, Incidents, Approvals, Audit Trail, Connectors, Safe List, Settings, and a separate Demo Lab sandbox
-- **Watchr Connect** server-side package (`packages/watchr-connect`) that pairs with a short code, sends real events from any backend, and runs the app's Protect-mode `onAction` handler for real blocks/locks
+- **Watchr Connect** server-side package (`packages/watchr-connect`) that pairs with a short code, sends real events from any backend, and runs the app's Protect-mode `onAction` handler for real blocks/locks; the downloadable local agent (`public/watchr-connect-agent.mjs`) tails a `.log` file for non-terminal setup
 - **Supabase & Firebase adapters first**: ready examples in `examples/supabase` and `examples/firebase`; Node/Next example in `examples/node-backend`
 - **Advanced log-file connector** (`public/watchr-connector.mjs`) remains available for servers that only expose log files
 - **Nexus agent adapter** with deterministic rules fallback (no Gemini key needed)
@@ -57,12 +57,11 @@ Apply in order with `supabase db push --remote --yes` or the Supabase SQL editor
 ## Connect an app with Watchr Connect
 
 1. Sign up at `/signup`.
-2. Complete onboarding and create a pairing code in **Connectors**.
-3. Choose **Supabase**, **Firebase**, or **Node / Next.js**:
-   - Supabase: generate the server secret and deploy `examples/supabase/functions/watchr/index.ts`.
-   - Firebase: generate the server secret and deploy `examples/firebase/functions/index.js`.
-   - Node / Next.js: `npm install https://watchr-ai.vercel.app/watchr-connect.tgz` and add the snippet from Watchr.
-4. Start sending real events from the app backend. They appear automatically in **Live Events**.
+2. On **Connect your app**, choose **Connect automatically** or **Connect with AI**. The dashboard stays locked until the first real event arrives.
+   - **Connect automatically** (recommended for apps on a computer/server with a `.log` file): download the Windows or Mac launcher, open it, and choose your app folder. The launcher checks for Node.js, downloads the agent, finds the log file, and sends new events. No terminal typing.
+   - **Connect with AI** (web, mobile-through-backend, or cloud backends): copy one prompt into your AI coding assistant. It installs Watchr Connect on the backend, sends real events, and wires the Protect `onAction` handler.
+3. **Developer setup** is collapsed at the bottom for anyone who prefers the SDK, Supabase/Firebase snippets, or the advanced terminal connector. The same choices are available later in **Connectors**.
+4. Start your app. The first real event marks onboarding complete and opens the control room automatically. There is no fake test-event gate.
 
 In **Monitor** mode, actions stay simulated. In **Protect** mode, approved or auto-allowed `block_ip`, `block_domain`, and `lock_account` actions are queued for Watchr Connect. The connector calls your backend's `onAction(action)` handler, where the app performs the real block/lock, then acknowledges delivery back to Watchr. If no handler is provided, it falls back to local blocklist/locked-account files. The old log-file terminal connector is under **Advanced** in onboarding/Connectors.
 
