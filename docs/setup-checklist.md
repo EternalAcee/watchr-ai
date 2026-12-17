@@ -25,6 +25,7 @@ Last updated: December 16, 2026.
 - [x] Supabase, Firebase, and Node/Next examples and onboarding snippets; Supabase & Firebase are first-class tabs.
 - [x] Onboarding no longer requires a test event; real events mark the connector connected automatically.
 - [x] Local integration verified: Supabase onboarding secret → `watchr-connect` sent 8 events → Nexus explained incident → Protect handler received `lock_account` and `block_ip` → dashboard showed `Delivered to connector`.
+- [x] Production verified: hosted `/watchr-connect.tgz` and `/watchr-connect.mjs` return 200; Connectors onboarding generated a server secret; hosted `watchr-connect` sent 8 real events; Nexus explained the incident; Protect `onAction` received `lock_account` and `block_ip`; dashboard showed `Delivered to connector`; Demo Lab reset clean.
 - [x] MIT License and open-source repository setup.
 - [x] Mobile layout fixed and verified at 390px with no page-level horizontal overflow.
 
