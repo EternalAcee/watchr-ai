@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { getAdminSession, type AdminSession } from "./auth";
+import { hasConnectedApp } from "./connection-state";
+import { pollProviderConnectionsForOrg } from "./provider-connections";
 import { getWatchrService } from "./store";
 import { DEMO_ORG_ID, type WatchrState } from "./types";
 
@@ -14,10 +16,12 @@ export async function loadAdminPageData(): Promise<AdminPageData> {
   const session = await getAdminSession();
   if (!session) redirect("/login");
   if (!session.orgId) redirect("/signup");
-  if (!session.onboardingCompleted) redirect("/onboarding");
-  const state = await getWatchrService(session.orgId).getState();
+  const service = getWatchrService(session.orgId);
+  await pollProviderConnectionsForOrg(session.orgId).catch(() => undefined);
+  const state = await service.getState();
   const isDemoSandbox = state.mode === "memory" || state.org.id === DEMO_ORG_ID;
-  if (!isDemoSandbox && state.events.length === 0) redirect("/onboarding");
+  if (!isDemoSandbox && !hasConnectedApp(state)) redirect("/onboarding");
+  if (!session.onboardingCompleted) await service.updateOnboardingCompleted();
   return { session, state };
 }
 

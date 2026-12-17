@@ -82,7 +82,7 @@ if errorlevel 1 (
   exit /b 1
 )
 echo Downloading Watchr Connect...
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; Invoke-WebRequest -UseBasicParsing '${base}/watchr-connect.mjs' -OutFile '%WATCHR_HOME%\\watchr-connect.mjs'; Invoke-WebRequest -UseBasicParsing '${base}/watchr-connect-agent.mjs' -OutFile '%WATCHR_HOME%\\watchr-connect-agent.mjs'"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; Invoke-WebRequest -UseBasicParsing '${base}/watchr-connect.mjs' -OutFile '%WATCHR_HOME%\\watchr-connect.mjs'; Invoke-WebRequest -UseBasicParsing '${base}/watchr-connect-agent.mjs' -OutFile '%WATCHR_HOME%\\watchr-connect-agent.mjs'; Invoke-WebRequest -UseBasicParsing '${base}/watchr-node-hook.mjs' -OutFile '%WATCHR_HOME%\\watchr-node-hook.mjs'"
 if errorlevel 1 goto failed
 node "%WATCHR_HOME%\\watchr-connect-agent.mjs" pair ${code} --url "${base}" --choose-folder
 echo.
@@ -119,6 +119,11 @@ curl -fsSL "${base}/watchr-connect.mjs" -o "$WATCHR_HOME/watchr-connect.mjs" || 
   exit 1
 }
 curl -fsSL "${base}/watchr-connect-agent.mjs" -o "$WATCHR_HOME/watchr-connect-agent.mjs" || {
+  echo "Could not download Watchr Connect. Check your internet connection and try again."
+  read -r -p "Press Enter to close..." _
+  exit 1
+}
+curl -fsSL "${base}/watchr-node-hook.mjs" -o "$WATCHR_HOME/watchr-node-hook.mjs" || {
   echo "Could not download Watchr Connect. Check your internet connection and try again."
   read -r -p "Press Enter to close..." _
   exit 1

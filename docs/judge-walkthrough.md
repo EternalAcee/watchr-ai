@@ -1,0 +1,42 @@
+# Watchr AI — judge walkthrough
+
+Live app: **https://watchr-ai.vercel.app**
+
+## Fast path (about 3 minutes)
+
+1. Open the live app and choose **Create your workspace**. Fill in name, company, role, industry, email, and password.
+2. You land on **Connect your app**. The dashboard is intentionally gated until an app connects. This is the flow judges should test:
+   - **Connect automatically** → choose **Supabase** → sign in → choose a project → **Connect**.
+   - As soon as the project connects, Watchr opens the control room immediately. It is allowed to be empty until events arrive.
+3. To see the security loop without connecting an external project, open **Demo Lab** from the onboarding footer and click **Run attack replay**.
+   - Expect an incident titled **Likely credential attack in progress**.
+   - Nexus Auto (or deterministic rules fallback) explains the risk.
+   - The Action Guard marks low-risk reversible actions **Auto Executed** and records them in **Audit Trail**.
+4. For the manual local proof, download **Watchr Connect** from **My own computer/server**, open it, and choose a Node/Next app folder. It reads the folder, starts the app with the local HTTP hook, and pairs with Watchr—no `.log` file is required.
+
+## What to look for
+
+- **Connect your app before the dashboard**: signing in without a connected app always returns to onboarding.
+- **Dashboard opens on connection, not on events**: after Connect, the dashboard is available immediately.
+- **Real events**: Supabase connections pull auth, download, and firewall events from the selected project through the official logs API. Local Node apps send real HTTP login/download outcomes through the local hook.
+- **Nexus + Action Guard**: incidents show plain-English reasoning and safe decisions.
+- **Separate company workspaces**: every company has its own organization, connectors, events, incidents, safe list, and team.
+- **Mobile**: layouts fit a 390px viewport.
+
+## Honest limits
+
+- **Supabase OAuth** is the fully wired provider branch in this build. Firebase, Vercel, Cloudflare, and Netlify show their sign-in choices; each completes once its provider OAuth client is registered under the Watchr accounts. Netlify's public API does not expose runtime security logs.
+- **Own computer/server** automatically supports Node/Next apps. Other app types stop before pairing and direct the user to **Connect with AI**.
+- Local helper Protect actions fall back to local blocklist/locked-account files; a backend `onAction` handler is required for real firewall/account changes.
+- Demo Lab is sample data only and never counts as a connected real app.
+
+## Reproduce checks locally
+
+```bash
+npm install
+npm run check
+npm run build
+npm run test:e2e
+```
+
+Server-only variables live in Vercel or `.env.local` and are never committed. `.env.example` contains blank placeholders only.

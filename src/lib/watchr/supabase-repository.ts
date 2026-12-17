@@ -408,6 +408,7 @@ export class SupabaseWatchrRepository implements WatchrRepository {
   async updateConnector(id: string, patch: UpdateConnectorPatch): Promise<Connector> {
     const update: Record<string, unknown> = {};
     if (patch.name !== undefined) update.name = patch.name;
+    if (patch.sourceType !== undefined) update.source_type = patch.sourceType;
     if (patch.status !== undefined) update.status = patch.status;
     if (patch.mode !== undefined) update.mode = patch.mode;
     if (patch.watchPreferences !== undefined) {

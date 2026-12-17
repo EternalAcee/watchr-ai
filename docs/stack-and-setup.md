@@ -1,6 +1,6 @@
 # Watchr AI — stack and setup
 
-Updated December 16, 2026.
+Updated December 17, 2026.
 
 ## One-sentence scope
 
@@ -15,7 +15,7 @@ Updated December 16, 2026.
 | Data, auth, realtime | Supabase Free — Postgres, Auth, RLS, Realtime | Secure warehouse with ID checker and intercom | Stores each company separately, protects rows with RLS, and updates the dashboard live. |
 | Hosting | GitHub Free + Vercel Hobby | Filing cabinet and automatic publisher | Push to `main` deploys automatically; every branch push gets a preview. |
 | Agent | Nexus Auto via Fireworks Responses API + deterministic rules fallback | Brain + checklist | Rules detect risk reliably; Nexus Auto (`model: auto`) explains incidents and suggests next steps. No Gemini key is required. |
-| Real connector | `public/watchr-connector.mjs` Node.js script | Security camera on the company's server | Pairs with a short one-time code, tails a log file, sends real events, and applies approved Protect-mode actions. |
+| Real connector | Watchr Connect agent + Supabase OAuth provider connection | Security camera attached to the app | Reads an app folder or connects a Supabase project, sends real events, and applies approved Protect-mode actions. |
 | Testing | Vitest + Playwright + GitHub Actions | Checklist, robot user, inspector | Covers detection, guard, multi-company isolation, onboarding, settings, and mobile layout. |
 
 ## Accounts and free plans
@@ -30,10 +30,9 @@ Updated December 16, 2026.
 ## Onboarding flow
 
 1. **Create account and company** — name, email, password, searchable role, searchable industry/niche (including Blockchain & Crypto), company name.
-2. **What should Watchr watch?** — Select all or choose categories.
-3. **Connect app/server** — create a one-time pairing code, run the copyable Watchr Connector command, enter the code, choose a log file, send a test event.
-4. **Choose response mode** — Monitor is the safe default; Protect lets the connector apply approved blocks and locks.
-5. **Enter the control room** — starts with the company's own empty workspace.
+2. **Connect your app** — every sign-in without a connected app returns here. Choose Connect automatically and pick where the app lives: Supabase, Firebase, Website hosting, My own computer/server, or I’m not sure.
+3. **Sign in and choose the project** — Supabase OAuth lists projects and connects the selected one. Own computer/server reads the app folder and starts a Node/Next app with Watchr attached.
+4. **Enter the control room immediately** — the dashboard is not locked waiting for events; Watchr starts operating when events arrive.
 
 ## Control room sections
 

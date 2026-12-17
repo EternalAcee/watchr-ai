@@ -149,6 +149,7 @@ export class MemoryWatchrRepository implements WatchrRepository {
     this.connectors[index] = {
       ...this.connectors[index],
       ...(patch.name !== undefined ? { name: patch.name } : {}),
+      ...(patch.sourceType !== undefined ? { sourceType: patch.sourceType } : {}),
       ...(patch.status !== undefined ? { status: patch.status } : {}),
       ...(patch.mode !== undefined ? { mode: patch.mode } : {}),
       ...(patch.watchPreferences !== undefined

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireOrgSession } from "@/lib/watchr/auth";
+import { hasConnectedApp } from "@/lib/watchr/connection-state";
 import { getWatchrService } from "@/lib/watchr/store";
 
 export async function POST() {
@@ -7,9 +8,9 @@ export async function POST() {
     const session = await requireOrgSession();
     const service = getWatchrService(session.orgId);
     const state = await service.getState();
-    if (state.events.length === 0) {
+    if (!hasConnectedApp(state)) {
       return NextResponse.json(
-        { error: "Connect your app and wait for the first real event first." },
+        { error: "Connect your app first." },
         { status: 409 },
       );
     }

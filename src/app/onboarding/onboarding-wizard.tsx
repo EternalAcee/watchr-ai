@@ -11,12 +11,13 @@ import {
   Code2,
   Download,
   Loader2,
-  LockKeyhole,
   Radar,
   ShieldCheck,
 } from "lucide-react";
+import { WatchrAutomaticConnect } from "@/components/watchr-automatic-connect";
 import { WatchrConnectMethod } from "@/components/watchr-connect-method";
 import type { ConnectMethod } from "@/lib/watchr/connect-flow";
+import type { ProviderId } from "@/lib/watchr/providers/types";
 import {
   allWatchPreferences,
   type Connector,
@@ -42,17 +43,40 @@ export function OnboardingWizard({
   industry,
   defaultMode,
   baseUrl,
+  configuredProviders,
+  resumeProvider: initialProvider,
+  resumeConnectorId,
+  initialError,
 }: {
   orgName: string;
   industry: string;
   defaultMode: ConnectorMode;
   baseUrl: string;
+  configuredProviders: ProviderId[];
+  resumeProvider: ProviderId | null;
+  resumeConnectorId: string | null;
+  initialError: string | null;
 }) {
   const router = useRouter();
-  const [method, setMethod] = useState<ConnectMethod | null>(null);
-  const [created, setCreated] = useState<CreatedConnector | null>(null);
-  const [paired, setPaired] = useState(false);
+  const [method, setMethod] = useState<ConnectMethod | null>(
+    initialProvider && resumeConnectorId ? "automatic" : null,
+  );
+  const [created, setCreated] = useState<CreatedConnector | null>(
+    initialProvider && resumeConnectorId
+      ? {
+          id: resumeConnectorId,
+          name: "My app",
+          mode: defaultMode,
+          pairingCode: "",
+          pairingExpiresAt: "",
+        }
+      : null,
+  );
+  const [resumeProvider, setResumeProvider] = useState<ProviderId | null>(
+    initialProvider,
+  );
   const [busyMethod, setBusyMethod] = useState<ConnectMethod | null>(null);
+  const [connected, setConnected] = useState(false);
   const [finishing, setFinishing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const finishingRef = useRef(false);
@@ -84,22 +108,17 @@ export function OnboardingWizard({
     let stopped = false;
     let checking = false;
 
-    async function checkForFirstEvent() {
+    async function checkForConnection() {
       if (checking || stopped) return;
       checking = true;
       try {
         const response = await fetch("/api/state", { cache: "no-store" });
         if (!response.ok || stopped) return;
-        const state = (await response.json()) as {
-          connectors?: Connector[];
-          events?: unknown[];
-        };
+        const state = (await response.json()) as { connectors?: Connector[] };
         const current = state.connectors?.find((item) => item.id === created?.id);
-        if (current && (current.pairedAt || current.status === "connected")) {
-          setPaired(true);
-        }
-        if ((state.events?.length ?? 0) > 0) {
+        if (current && (current.status === "connected" || current.pairedAt)) {
           stopped = true;
+          setConnected(true);
           await finish();
         }
       } catch {
@@ -109,8 +128,8 @@ export function OnboardingWizard({
       }
     }
 
-    void checkForFirstEvent();
-    const interval = window.setInterval(() => void checkForFirstEvent(), 2500);
+    void checkForConnection();
+    const interval = window.setInterval(() => void checkForConnection(), 2500);
     return () => {
       stopped = true;
       window.clearInterval(interval);
@@ -150,7 +169,8 @@ export function OnboardingWizard({
         pairingExpiresAt: data.pairingExpiresAt ?? "",
       });
       setMethod(selected);
-      setPaired(false);
+      setResumeProvider(null);
+      setConnected(false);
       finishingRef.current = false;
     } catch (caught) {
       setError(
@@ -164,7 +184,8 @@ export function OnboardingWizard({
   function chooseAnotherWay() {
     setCreated(null);
     setMethod(null);
-    setPaired(false);
+    setResumeProvider(null);
+    setConnected(false);
     setFinishing(false);
     setError(null);
     finishingRef.current = false;
@@ -172,10 +193,10 @@ export function OnboardingWizard({
 
   const statusTitle = finishing
     ? "Opening your control room..."
-    : paired
-      ? "App connected. Waiting for the first real event."
+    : connected
+      ? "App connected. Opening your control room..."
       : method === "automatic"
-        ? "Waiting for you to open the launcher"
+        ? "Finish connecting your app"
         : method === "ai"
           ? "Waiting for your AI assistant to connect the app"
           : "Waiting for your app to connect";
@@ -195,9 +216,9 @@ export function OnboardingWizard({
               </p>
             </div>
           </div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/20 bg-amber-300/[0.06] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-amber-100/75">
-            <LockKeyhole className="size-3.5" aria-hidden />
-            Control room locked until first event
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#9ff06b]/20 bg-[#9ff06b]/[0.055] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#b8ff88]">
+            <ShieldCheck className="size-3.5" aria-hidden />
+            Dashboard opens when your app connects
           </div>
         </header>
 
@@ -220,8 +241,8 @@ export function OnboardingWizard({
                 Connect your app to Watchr.
               </h1>
               <p className="mt-3 max-w-2xl text-sm leading-6 text-white/45">
-                Choose one way below. Your control room opens automatically as soon
-                as your first real security event arrives.
+                Connect your app first. The moment it is connected, your dashboard
+                opens immediately. Watchr starts operating when events begin arriving.
               </p>
 
               <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -236,11 +257,11 @@ export function OnboardingWizard({
                     Connect automatically
                   </h2>
                   <p className="mt-2 flex-1 text-sm leading-6 text-white/45">
-                    For apps on a computer or server. Download a small helper, open
-                    it, and choose your app folder. No terminal typing.
+                    Choose where your app lives. Watchr shows only the sign-in and
+                    project picker that applies.
                   </p>
                   <p className="mt-3 text-xs leading-5 text-white/35">
-                    Best when your app writes a <code>.log</code> file.
+                    Supabase, Firebase, hosting platforms, or your own computer/server.
                   </p>
                   <button
                     type="button"
@@ -305,7 +326,7 @@ export function OnboardingWizard({
                 <div className="flex flex-col gap-3 border-t border-white/6 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
                   <p className="max-w-xl text-xs leading-5 text-white/40">
                     Prefer to wire it yourself? Get the SDK, Supabase or Firebase
-                    snippets, or the advanced log-file terminal command.
+                    snippets, or the advanced terminal command.
                   </p>
                   <button
                     type="button"
@@ -352,14 +373,29 @@ export function OnboardingWizard({
                   {methodLabels[method]}
                 </p>
                 <div className="mt-3">
-                  <WatchrConnectMethod
-                    method={method}
-                    connectorId={created.id}
-                    connectorName={created.name}
-                    pairingCode={created.pairingCode}
-                    pairingExpiresAt={created.pairingExpiresAt}
-                    baseUrl={baseUrl}
-                  />
+                  {method === "automatic" ? (
+                    <WatchrAutomaticConnect
+                      connector={created}
+                      baseUrl={baseUrl}
+                      configuredProviders={configuredProviders}
+                      initialProvider={resumeProvider}
+                      initialError={initialError}
+                      onConnected={async () => {
+                        setConnected(true);
+                        await finish();
+                      }}
+                      onBack={chooseAnotherWay}
+                    />
+                  ) : (
+                    <WatchrConnectMethod
+                      method={method}
+                      connectorId={created.id}
+                      connectorName={created.name}
+                      pairingCode={created.pairingCode}
+                      pairingExpiresAt={created.pairingExpiresAt}
+                      baseUrl={baseUrl}
+                    />
+                  )}
                 </div>
               </div>
 
@@ -369,14 +405,14 @@ export function OnboardingWizard({
               >
                 <span
                   className={`grid size-9 place-items-center rounded-xl border ${
-                    paired || finishing
+                    connected || finishing
                       ? "border-emerald-400/25 bg-emerald-400/10 text-emerald-200"
                       : "border-amber-300/25 bg-amber-300/10 text-amber-100"
                   }`}
                 >
                   {finishing ? (
                     <Loader2 className="size-4 animate-spin" aria-hidden />
-                  ) : paired ? (
+                  ) : connected ? (
                     <CheckCircle2 className="size-4" aria-hidden />
                   ) : (
                     <Loader2 className="size-4 animate-spin" aria-hidden />
@@ -385,8 +421,8 @@ export function OnboardingWizard({
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-white">{statusTitle}</p>
                   <p className="mt-0.5 text-xs leading-5 text-white/38">
-                    Your control room opens by itself when the first real event
-                    arrives. You can leave and come back to this page.
+                    Your dashboard opens as soon as your app is connected. After that,
+                    Watchr starts operating when events arrive.
                   </p>
                 </div>
               </div>

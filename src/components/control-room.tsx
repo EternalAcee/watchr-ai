@@ -46,6 +46,8 @@ import {
 import { signOutAction } from "@/app/login/actions";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { ConnectMethod } from "@/lib/watchr/connect-flow";
+import type { ProviderId } from "@/lib/watchr/providers/types";
+import { WatchrAutomaticConnect } from "./watchr-automatic-connect";
 import { WatchrConnectMethod } from "./watchr-connect-method";
 import {
   allWatchPreferences,
@@ -476,12 +478,21 @@ function WatchSelector({ value, onChange }: { value: WatchPreferences; onChange:
   );
 }
 
-function ConnectorsView({ state, refresh, canManage }: { state: WatchrState; refresh: () => Promise<void>; canManage: boolean }) {
+function ConnectorsView({ state, refresh, canManage, configuredProviders }: { state: WatchrState; refresh: () => Promise<void>; canManage: boolean; configuredProviders: ProviderId[] }) {
   const [name, setName] = useState("My app");
   const [method, setMethod] = useState<ConnectMethod | null>(null);
   const [created, setCreated] = useState<{ id: string; name: string; pairingCode: string; pairingExpiresAt: string } | null>(null);
   const [busyMethod, setBusyMethod] = useState<ConnectMethod | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const connectedConnector = created
+    ? state.connectors.find(
+        (item) =>
+          item.id === created.id && (item.status === "connected" || Boolean(item.pairedAt)),
+      )
+    : null;
+  const displayMessage = connectedConnector
+    ? `${connectedConnector.name} connected. Watchr is now monitoring it.`
+    : message;
 
   async function createConnector(selected: ConnectMethod) {
     setBusyMethod(selected);
@@ -514,17 +525,17 @@ function ConnectorsView({ state, refresh, canManage }: { state: WatchrState; ref
   return (
     <div className="space-y-6">
       <PageHeading eyebrow="How Watchr hears your systems" title="Connectors" description="Connect another app with one pairing code. Real events appear automatically—no terminal needed." />
-      {message ? <div className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white/65">{message}</div> : null}
+      {displayMessage ? <div className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white/65">{displayMessage}</div> : null}
       {canManage ? (
         <section className="rounded-2xl border border-white/8 bg-[#0a1410]/80 p-5">
           <div className="flex items-center gap-2"><Server className="size-4 text-[#9ff06b]" aria-hidden /><h2 className="text-sm font-semibold text-white">Connect another app</h2></div>
-          {!created ? (
+          {!created || connectedConnector ? (
             <div className="mt-4 space-y-4">
               <div className="max-w-md"><label htmlFor="new-connector-name" className="text-xs text-white/55">Name this app</label><input id="new-connector-name" value={name} onChange={(event) => setName(event.target.value)} className="mt-1.5 h-10 w-full rounded-xl border border-white/10 bg-[#07100d] px-3 text-sm text-white outline-none focus:border-[#9ff06b]/60" /></div>
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 <section className="rounded-2xl border border-[#9ff06b]/25 bg-[#9ff06b]/[0.045] p-4">
                   <div className="flex items-center justify-between gap-3"><p className="flex items-center gap-2 text-sm font-medium text-white"><Download className="size-4 text-[#9ff06b]" aria-hidden />Connect automatically</p><span className="rounded-full border border-[#9ff06b]/20 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-[#b8ff88]">Recommended</span></div>
-                  <p className="mt-2 text-xs leading-5 text-white/42">Download the launcher, open it, and choose your app folder. Best for apps on a computer or server with a .log file.</p>
+                  <p className="mt-2 text-xs leading-5 text-white/42">Choose where your app lives, then sign in and pick your project. No code or snippets.</p>
                   <button type="button" onClick={() => void createConnector("automatic")} disabled={Boolean(busyMethod) || !name.trim()} className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#9ff06b] px-4 text-xs font-semibold text-[#07100d] hover:bg-[#b8ff88] disabled:opacity-45">{busyMethod === "automatic" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Download className="size-4" aria-hidden />}Set up automatically</button>
                 </section>
                 <section className="rounded-2xl border border-white/8 bg-black/15 p-4">
@@ -537,7 +548,23 @@ function ConnectorsView({ state, refresh, canManage }: { state: WatchrState; ref
             </div>
           ) : (
             <div className="mt-4 space-y-4">
-              {method ? <WatchrConnectMethod method={method} connectorId={created.id} connectorName={created.name} pairingCode={created.pairingCode} pairingExpiresAt={created.pairingExpiresAt} baseUrl={process.env.NEXT_PUBLIC_APP_URL || "https://watchr-ai.vercel.app"} /> : null}
+              {method === "automatic" ? (
+                <WatchrAutomaticConnect
+                  connector={created}
+                  baseUrl={process.env.NEXT_PUBLIC_APP_URL || "https://watchr-ai.vercel.app"}
+                  configuredProviders={configuredProviders}
+                  onConnected={async () => {
+                    await refresh();
+                    setMessage(`${created.name} connected. Watchr is now monitoring it.`);
+                    setCreated(null);
+                    setMethod(null);
+                    setName("My app");
+                  }}
+                  onBack={() => { setCreated(null); setMethod(null); }}
+                />
+              ) : method ? (
+                <WatchrConnectMethod method={method} connectorId={created.id} connectorName={created.name} pairingCode={created.pairingCode} pairingExpiresAt={created.pairingExpiresAt} baseUrl={process.env.NEXT_PUBLIC_APP_URL || "https://watchr-ai.vercel.app"} />
+              ) : null}
               <button type="button" onClick={() => { setCreated(null); setMethod(null); setName("My app"); }} className="inline-flex h-9 items-center rounded-lg border border-white/10 px-3 text-xs text-white/55 hover:text-white">Create another connector</button>
             </div>
           )}
@@ -633,10 +660,12 @@ export function ControlRoom({
   section,
   initialState,
   session,
+  configuredProviders,
 }: {
   section: Section;
   initialState: WatchrState;
   session: ControlRoomSession;
+  configuredProviders: ProviderId[];
 }) {
   const { state, refresh } = useLiveState(initialState);
   const [busyAction, setBusyAction] = useState<string | null>(null);
@@ -720,7 +749,7 @@ export function ControlRoom({
               <><PageHeading eyebrow="Proof of every decision" title="Audit Trail" description="Who did what, when, and why—across your company workspace." /><div className="overflow-hidden rounded-2xl border border-white/8 bg-[#0a1410]/80"><AuditRows logs={state.auditLogs.slice(0, 150)} /></div></>
             ) : null}
 
-            {section === "connectors" ? <ConnectorsView state={state} refresh={refresh} canManage={canManage} /> : null}
+            {section === "connectors" ? <ConnectorsView state={state} refresh={refresh} canManage={canManage} configuredProviders={configuredProviders} /> : null}
             {section === "safe-list" ? <SafeListView state={state} refresh={refresh} canManage={canManage} /> : null}
             {section === "settings" ? <SettingsView state={state} session={session} refresh={refresh} canManage={canManage} /> : null}
 

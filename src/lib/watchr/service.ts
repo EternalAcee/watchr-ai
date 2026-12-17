@@ -481,6 +481,31 @@ export class WatchrService {
     return connector;
   }
 
+  async markConnectorConnected(
+    connectorId: string,
+    actor: string,
+    message: string,
+    metadata: Record<string, unknown> = {},
+    patch: UpdateConnectorPatch = {},
+  ): Promise<Connector> {
+    const connector = await this.repo.updateConnector(connectorId, {
+      status: "connected",
+      pairedAt: new Date().toISOString(),
+      pairingCodeHash: null,
+      pairingExpiresAt: null,
+      ...patch,
+    });
+    await this.repo.insertAudit({
+      incidentId: null,
+      actionId: null,
+      actor,
+      eventType: "connector.connected",
+      message,
+      metadata: { connectorId, ...metadata },
+    });
+    return connector;
+  }
+
   async updateOnboardingCompleted(): Promise<void> {
     await this.repo.updateOrganization({ onboardingCompleted: true });
   }

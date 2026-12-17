@@ -1,5 +1,6 @@
 import { ControlRoom, type Section } from "./control-room";
 import { clientSession, loadAdminPageData } from "@/lib/watchr/page-data";
+import { configuredProviders } from "@/lib/watchr/providers";
 
 export async function AdminSectionPage({ section }: { section: Section }) {
   const { session, state } = await loadAdminPageData();
@@ -8,6 +9,7 @@ export async function AdminSectionPage({ section }: { section: Section }) {
       section={section}
       initialState={state}
       session={clientSession(session)}
+      configuredProviders={configuredProviders()}
     />
   );
 }

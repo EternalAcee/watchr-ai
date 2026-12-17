@@ -7,7 +7,10 @@ Last updated: December 17, 2026.
 - [x] Public sign-up with company creation and owner access.
 - [x] Searchable job role and industry/niche fields, including **Blockchain & Crypto**.
 - [x] Separate company workspaces with RLS isolation.
-- [x] Onboarding: one “Connect your app” screen (automatic launcher, AI prompt, collapsed Developer setup); dashboard locked until the first real event.
+- [x] Connected-app gate: sign-up and every sign-in without a connected app return to “Connect your app”; the dashboard opens immediately when an app connects, even with zero events.
+- [x] Onboarding location chooser: Supabase, Firebase, Website hosting (Vercel / Netlify / Cloudflare), My own computer/server, and “I’m not sure”.
+- [x] Supabase OAuth provider branch: sign-in → project list → Connect, encrypted tokens in `provider_connections`, logs API polling, GitHub Actions background poll.
+- [x] Own-server folder agent: reads a Node/Next app folder, starts it with a local HTTP hook, tails any `.log` files as a bonus, and requires no `.log` file.
 - [x] One-time pairing codes and hashed connector tokens.
 - [x] Standalone Watchr Connector script (`public/watchr-connector.mjs`).
 - [x] Real event ingestion with per-connector watch preferences.
@@ -23,10 +26,11 @@ Last updated: December 17, 2026.
 - [x] Production verified: signed-in `/signup` shows the Switch account screen and signs out to the public sign-up form.
 - [x] Watchr Connect server package (`packages/watchr-connect`) with pairing, event sending, command polling, and `onAction` Protect handler.
 - [x] Supabase, Firebase, and Node/Next examples and onboarding snippets; Supabase & Firebase are first-class tabs.
-- [x] No test-event gate: real events mark the connector connected automatically, and `/api/onboarding/complete` rejects completion with zero events.
+- [x] No event gate: `/api/onboarding/complete` requires a connected app, not an event; the dashboard opens immediately after connection.
 - [x] Local integration verified: Supabase onboarding secret → `watchr-connect` sent 8 events → Nexus explained incident → Protect handler received `lock_account` and `block_ip` → dashboard showed `Delivered to connector`.
 - [x] Production verified: hosted `/watchr-connect.tgz` and `/watchr-connect.mjs` return 200; Connectors onboarding generated a server secret; hosted `watchr-connect` sent 8 real events; Nexus explained the incident; Protect `onAction` received `lock_account` and `block_ip`; dashboard showed `Delivered to connector`; Demo Lab reset clean.
 - [x] Production verified December 17: fresh sign-up landed on the single Connect your app screen, dashboard stayed locked with zero events, Windows launcher downloaded with the one-time code, hosted `watchr-connect-agent.mjs` paired and sent a real failed login from a local `.log` file, dashboard unlocked automatically, Connectors led with automatic/AI options, AI prompt copied and sent a second real event, mobile 390px had no overflow, and the throwaway account/workspace was removed.
+- [x] Local verified December 17: fresh sign-up → Connect your app → location chooser → “I’m not sure” helper → own-server folder agent started a Node app with no `.log` file → dashboard opened immediately with zero events → real HTTP login/download events arrived after connection → mobile 390px had no overflow → throwaway account/workspace removed.
 - [x] MIT License and open-source repository setup.
 - [x] Mobile layout fixed and verified at 390px with no page-level horizontal overflow.
 
@@ -52,8 +56,8 @@ Last updated: December 17, 2026.
 - Production: https://watchr-ai.vercel.app
 - Vercel project: `watchr-ai` in `eternalacee-3418` (Hobby)
 - Supabase project: `watchr-ai`, ref `coilfndaanniabzfsrzk`, region `eu-west-1`
-- Migrations applied: `0001_init.sql`, `0002_multitenant_onboarding.sql`, `0003_connector_status.sql`
+- Migrations applied: `0001_init.sql`, `0002_multitenant_onboarding.sql`, `0003_connector_status.sql`, `0004_allow_duplicate_connector_names.sql`, `0005_provider_connections.sql`
 
 ## Secrets
 
-`.env.local` is gitignored and is never made public. The public repository only contains `.env.example` with empty placeholders. Run a secret scan before changing GitHub visibility to public.
+`.env.local` is gitignored and is never made public. The public repository only contains `.env.example` with empty placeholders. Server-only provider variables (`WATCHR_TOKEN_ENCRYPTION_KEY`, `WATCHR_POLL_SECRET`, `SUPABASE_OAUTH_CLIENT_ID`, `SUPABASE_OAUTH_CLIENT_SECRET`) live only in Vercel/local environment settings. Run a secret scan before changing GitHub visibility to public.

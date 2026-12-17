@@ -35,6 +35,7 @@ export interface CreateConnectorInput {
 
 export interface UpdateConnectorPatch {
   name?: string;
+  sourceType?: string;
   status?: Connector["status"];
   mode?: ConnectorMode;
   watchPreferences?: WatchPreferences;

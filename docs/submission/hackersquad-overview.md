@@ -26,7 +26,7 @@ Generic log dashboards show data. Generic automation can be dangerous if it blin
 
 ## What Watchr does
 
-1. **Paired real event collection** — a standalone Watchr Connector pairs with a one-time code, watches a real log file on a machine or server, sends events to Watchr, and polls for approved commands.
+1. **Paired real event collection** — onboarding asks where the app lives. Supabase connects through OAuth sign-in → project picker → Connect and Watchr pulls real logs through the official logs API. The own-server helper reads the app folder, starts a Node/Next app with a local HTTP hook, and sends real login/download/firewall events without requiring a `.log` file.
 2. **Incident correlation** — Watchr detects patterns such as repeated failed logins followed by a successful login and sensitive file download, phishing-link signals, and prompt-injection attempts in untrusted log content.
 3. **Nexus Auto explanation** — Nexus Auto receives sanitized incident evidence and returns a plain-English explanation, confidence, and proposed next actions. The UI shows when `Agent · nexus` handled the incident.
 4. **Action Guard** — deterministic rules evaluate every proposed action. The Guard can auto-allow low-risk reversible actions, pause high-risk actions for admin review, and deny unsafe targets such as trusted IPs.
@@ -45,7 +45,7 @@ If Nexus is unavailable or returns invalid output, Watchr falls back to determin
 - **Backend:** Next.js Route Handlers, Server Actions, and Zod validation.
 - **Database, auth, and isolation:** Supabase Postgres, Auth, Row Level Security, and Realtime.
 - **Agent:** Fireworks Nexus Auto with a deterministic rules fallback.
-- **Connector:** dependency-free Node.js script for pairing, log tailing, event delivery, command polling, and local Protect-mode actions.
+- **Connector:** dependency-free Node.js script for pairing, app-folder scanning, local HTTP observation, log tailing as a bonus, event delivery, command polling, and local Protect-mode actions. Supabase OAuth connections store encrypted tokens and poll through a GitHub Actions schedule.
 - **Testing:** Vitest, Playwright, GitHub Actions, production smoke tests, and mobile-layout checks.
 - **Deployment:** Vercel Hobby with continuous deployment from GitHub.
 
@@ -69,7 +69,7 @@ The private Nexus usage proof is a redacted Fireworks dashboard screenshot showi
 
 Watchr is a working buildathon product, not a fully hardened enterprise security platform.
 
-- **Integration scope:** the connector currently tails JSON or plain-text log files and writes local blocklist/locked-account files. It does not yet integrate directly with Windows Defender Firewall, Cloudflare, Okta, Active Directory, or another production firewall/identity provider.
+- **Integration scope:** Supabase OAuth is the fully wired provider branch. Firebase, Vercel, Cloudflare, and Netlify show their sign-in choices but complete only after their provider OAuth clients are registered; Netlify's public API does not expose runtime security logs. The own-server helper supports Node/Next apps and writes local blocklist/locked-account files unless the app supplies an `onAction` handler.
 - **Event sources:** first-class detection currently covers credential-attack correlation, phishing-link analysis, and prompt-injection text. Other event types can be ingested and logged, but do not yet have specialized detection rules.
 - **Mobile proof:** the web app is responsive and verified at a 390px viewport, but there are no native iOS or Android apps.
 - **Real-time scope:** Watchr receives events from the paired connector and can pause proposed response actions; it is not a full host intrusion-prevention system.

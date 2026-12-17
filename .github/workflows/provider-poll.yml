@@ -1,0 +1,27 @@
+name: Poll provider connections
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ask Watchr to pull new provider logs
+        env:
+          WATCHR_POLL_SECRET: ${{ secrets.WATCHR_POLL_SECRET }}
+        run: |
+          if [ -z "$WATCHR_POLL_SECRET" ]; then
+            echo "WATCHR_POLL_SECRET is not set; skipping provider poll."
+            exit 0
+          fi
+          curl --fail --silent --show-error \
+            --request POST \
+            --header "Authorization: Bearer $WATCHR_POLL_SECRET" \
+            "https://watchr-ai.vercel.app/api/provider-connections/poll"
