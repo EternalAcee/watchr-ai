@@ -1,6 +1,6 @@
 # Watchr AI — setup and verification checklist
 
-Last updated: December 16, 2026.
+Last updated: December 17, 2026.
 
 ## Implemented
 
@@ -26,6 +26,7 @@ Last updated: December 16, 2026.
 - [x] No test-event gate: real events mark the connector connected automatically, and `/api/onboarding/complete` rejects completion with zero events.
 - [x] Local integration verified: Supabase onboarding secret → `watchr-connect` sent 8 events → Nexus explained incident → Protect handler received `lock_account` and `block_ip` → dashboard showed `Delivered to connector`.
 - [x] Production verified: hosted `/watchr-connect.tgz` and `/watchr-connect.mjs` return 200; Connectors onboarding generated a server secret; hosted `watchr-connect` sent 8 real events; Nexus explained the incident; Protect `onAction` received `lock_account` and `block_ip`; dashboard showed `Delivered to connector`; Demo Lab reset clean.
+- [x] Production verified December 17: fresh sign-up landed on the single Connect your app screen, dashboard stayed locked with zero events, Windows launcher downloaded with the one-time code, hosted `watchr-connect-agent.mjs` paired and sent a real failed login from a local `.log` file, dashboard unlocked automatically, Connectors led with automatic/AI options, AI prompt copied and sent a second real event, mobile 390px had no overflow, and the throwaway account/workspace was removed.
 - [x] MIT License and open-source repository setup.
 - [x] Mobile layout fixed and verified at 390px with no page-level horizontal overflow.
 
