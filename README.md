@@ -70,4 +70,6 @@ Watchr uses **Nexus Auto** through the Fireworks Responses API when `FIREWORKS_A
 - [Stack and setup decisions](docs/stack-and-setup.md)
 - [Implementation plan](docs/implementation-plan.md)
 - [Setup and verification checklist](docs/setup-checklist.md)
+- [HackerSquad submission overview](docs/submission/hackersquad-overview.md)
+- [Human-speaker demo recording kit](docs/submission/demo-recording-kit.md)
 - [MIT License](LICENSE)
