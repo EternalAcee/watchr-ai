@@ -14,7 +14,7 @@ Updated December 16, 2026.
 | Backend | Next.js Route Handlers + Server Actions + Zod | Kitchen and security desk | Validates events, connector pairing, settings, team changes, and approvals in one codebase. |
 | Data, auth, realtime | Supabase Free — Postgres, Auth, RLS, Realtime | Secure warehouse with ID checker and intercom | Stores each company separately, protects rows with RLS, and updates the dashboard live. |
 | Hosting | GitHub Free + Vercel Hobby | Filing cabinet and automatic publisher | Push to `main` deploys automatically; every branch push gets a preview. |
-| Agent | Nexus adapter + deterministic rules fallback | Brain + checklist | Rules detect risk reliably; Nexus can provide explanations/next steps when `NEXUS_AGENT_URL` is set. No Gemini key is required. |
+| Agent | Nexus Auto via Fireworks Responses API + deterministic rules fallback | Brain + checklist | Rules detect risk reliably; Nexus Auto (`model: auto`) explains incidents and suggests next steps. No Gemini key is required. |
 | Real connector | `public/watchr-connector.mjs` Node.js script | Security camera on the company's server | Pairs with a short one-time code, tails a log file, sends real events, and applies approved Protect-mode actions. |
 | Testing | Vitest + Playwright + GitHub Actions | Checklist, robot user, inspector | Covers detection, guard, multi-company isolation, onboarding, settings, and mobile layout. |
 

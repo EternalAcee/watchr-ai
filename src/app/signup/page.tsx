@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { ArrowLeft, Radar, ShieldCheck } from "lucide-react";
 import { isDemoMode } from "@/lib/supabase/config";
+import { getAdminSession } from "@/lib/watchr/auth";
+import { switchAccountAction } from "@/app/login/actions";
 import { SignupForm } from "./signup-form";
 
 export const instant = false;
@@ -10,6 +12,53 @@ export const instant = false;
 export default async function SignupPage() {
   await connection();
   if (isDemoMode()) redirect("/admin");
+  const session = await getAdminSession();
+
+  if (session) {
+    return (
+      <main className="relative grid min-h-screen place-items-center overflow-hidden bg-[#050a08] px-6 py-12 text-[#e8f0ec]">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_15%,rgba(159,240,107,0.12),transparent_34%)]" />
+        <section className="relative w-full max-w-lg rounded-3xl border border-white/10 bg-[#0a1410]/92 p-8 text-center shadow-[0_28px_80px_rgba(0,0,0,0.42)]">
+          <div className="mx-auto grid size-12 place-items-center rounded-2xl border border-[#9ff06b]/25 bg-[#9ff06b]/10 text-[#b8ff88]">
+            <Radar className="size-5" aria-hidden />
+          </div>
+          <p className="mt-5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#9ff06b]">
+            Already signed in
+          </p>
+          <h1 className="mt-2 text-2xl font-semibold tracking-[-0.03em]">
+            You are in {session.orgName}
+          </h1>
+          <p className="mt-2 text-sm leading-6 text-white/45">
+            Signed in as <span className="text-white/70">{session.email}</span>. To create a
+            separate company workspace, switch accounts first.
+          </p>
+          <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+            <Link
+              href="/admin"
+              className="inline-flex h-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] px-5 text-sm text-white/70 transition hover:text-white"
+            >
+              Go to my dashboard
+            </Link>
+            <form action={switchAccountAction}>
+              <button
+                type="submit"
+                className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-[#9ff06b] px-5 text-sm font-semibold text-[#07100d] transition hover:bg-[#b8ff88] sm:w-auto"
+              >
+                Switch account
+              </button>
+            </form>
+          </div>
+          <Link
+            href="/"
+            className="mt-6 inline-flex items-center gap-2 text-xs text-white/35 transition hover:text-white/70"
+          >
+            <ArrowLeft className="size-3.5" aria-hidden />
+            Back to overview
+          </Link>
+        </section>
+      </main>
+    );
+  }
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#050a08] text-[#e8f0ec]">

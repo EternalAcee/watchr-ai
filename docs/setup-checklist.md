@@ -15,7 +15,10 @@ Last updated: December 16, 2026.
 - [x] Separate control-room sections: Overview, Live Events, Incidents, Approvals, Audit Trail, Connectors, Safe List, Settings, Demo Lab.
 - [x] Settings: company profile, industry, timezone, default mode, personal profile/password, team members and access, teammate temporary-password invites.
 - [x] Safe List add/remove.
-- [x] Nexus-only agent adapter; Gemini removed from dependencies, env, health, and UI.
+- [x] Nexus Auto connected through Fireworks Responses API (`FIREWORKS_API_KEY`, `NEXUS_AGENT_MODEL=auto`); live call verified returning `provider: nexus`.
+- [x] Gemini removed from dependencies, env, health, and UI.
+- [x] Switch-account flow on `/signup` prevents the signed-in demo redirect confusion.
+- [x] Throwaway verification accounts and companies removed; Acme Demo Shop and Maya left intact.
 - [x] MIT License and open-source repository setup.
 - [x] Mobile layout fixed and verified at 390px with no page-level horizontal overflow.
 

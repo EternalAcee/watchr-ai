@@ -47,7 +47,7 @@ export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const isAdminRoute =
     pathname.startsWith("/admin") || pathname.startsWith("/onboarding");
-  const isAuthRoute = pathname === "/login" || pathname === "/signup";
+  const isAuthRoute = pathname === "/login";
 
   if (!user && isAdminRoute) {
     const redirectUrl = request.nextUrl.clone();

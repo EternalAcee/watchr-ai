@@ -61,9 +61,9 @@ Apply in order with `supabase db push --remote --yes` or the Supabase SQL editor
 
 In **Monitor** mode, actions stay simulated. In **Protect** mode, approved or auto-allowed `block_ip`, `block_domain`, and `lock_account` actions are queued for the connector. The connector writes them to `watchr-blocklist.txt` or `watchr-locked-accounts.txt` in its working folder, and acknowledges delivery back to Watchr. Other destructive action types are never executed automatically by the connector.
 
-## Optional Nexus endpoint
+## Nexus Auto agent
 
-Set `NEXUS_AGENT_URL` and optionally `NEXUS_AGENT_TOKEN` in Vercel/local env to let the agent layer call Nexus for incident analysis. Without it, the deterministic rules agent runs and is shown as `Agent · rules`.
+Watchr uses **Nexus Auto** through the Fireworks Responses API when `FIREWORKS_API_KEY` is configured (`NEXUS_AGENT_MODEL=auto`). A custom `NEXUS_AGENT_URL` + `NEXUS_AGENT_TOKEN` is also supported. If the Nexus call fails or is unset, the deterministic rules agent runs and is shown as `Agent · rules`, so the security loop never depends on the model being available.
 
 ## Docs
 

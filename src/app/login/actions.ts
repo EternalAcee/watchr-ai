@@ -72,3 +72,11 @@ export async function signOutAction(): Promise<void> {
   }
   redirect("/login");
 }
+
+export async function switchAccountAction(): Promise<void> {
+  const supabase = await getSupabaseServerClient();
+  if (supabase) {
+    await supabase.auth.signOut();
+  }
+  redirect("/signup");
+}

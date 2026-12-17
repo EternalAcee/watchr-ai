@@ -11,7 +11,11 @@ export async function GET() {
     timestamp: new Date().toISOString(),
     mode: isDemoMode() ? "memory" : "supabase",
     supabaseConfigured: isSupabaseConfigured(),
-    nexusConfigured: Boolean(process.env.NEXUS_AGENT_URL),
+    nexusConfigured: Boolean(
+      process.env.NEXUS_AGENT_URL ||
+        process.env.FIREWORKS_API_KEY ||
+        process.env.NEXUS_AGENT_TOKEN,
+    ),
   };
 
   try {
