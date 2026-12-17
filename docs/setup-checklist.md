@@ -19,6 +19,8 @@ Last updated: December 16, 2026.
 - [x] Gemini removed from dependencies, env, health, and UI.
 - [x] Switch-account flow on `/signup` prevents the signed-in demo redirect confusion.
 - [x] Throwaway verification accounts and companies removed; Acme Demo Shop and Maya left intact.
+- [x] Production verified: Demo Lab incident shows `Agent · nexus` with a live Nexus Auto explanation.
+- [x] Production verified: signed-in `/signup` shows the Switch account screen and signs out to the public sign-up form.
 - [x] MIT License and open-source repository setup.
 - [x] Mobile layout fixed and verified at 390px with no page-level horizontal overflow.
 
