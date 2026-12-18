@@ -1,6 +1,6 @@
 # Watchr AI — setup and verification checklist
 
-Last updated: December 17, 2026.
+Last updated: December 18, 2026.
 
 ## Implemented
 
@@ -31,6 +31,8 @@ Last updated: December 17, 2026.
 - [x] Production verified: hosted `/watchr-connect.tgz` and `/watchr-connect.mjs` return 200; Connectors onboarding generated a server secret; hosted `watchr-connect` sent 8 real events; Nexus explained the incident; Protect `onAction` received `lock_account` and `block_ip`; dashboard showed `Delivered to connector`; Demo Lab reset clean.
 - [x] Production verified December 17: fresh sign-up landed on the single Connect your app screen, dashboard stayed locked with zero events, Windows launcher downloaded with the one-time code, hosted `watchr-connect-agent.mjs` paired and sent a real failed login from a local `.log` file, dashboard unlocked automatically, Connectors led with automatic/AI options, AI prompt copied and sent a second real event, mobile 390px had no overflow, and the throwaway account/workspace was removed.
 - [x] Local verified December 17: fresh sign-up → Connect your app → location chooser → “I’m not sure” helper → own-server folder agent started a Node app with no `.log` file → dashboard opened immediately with zero events → real HTTP login/download events arrived after connection → mobile 390px had no overflow → throwaway account/workspace removed.
+- [x] Supabase OAuth app published under EternalAcee’s Org; client ID/secret stored only in Vercel production and local `.env.local` (never GitHub). Official logs API query verified against the Watchr project with a real failed-login probe.
+- [x] Production verified December 18: fresh sign-up returned to Connect your app, Supabase OAuth start redirected with the correct client ID, production callback URL and PKCE challenge, hosted folder agent started a Node app with no `.log` file, dashboard opened immediately with zero events, real login/download events arrived after connection, provider-poll endpoint returned 200, the GitHub Actions poll workflow succeeded, and the throwaway account/workspace was removed.
 - [x] MIT License and open-source repository setup.
 - [x] Mobile layout fixed and verified at 390px with no page-level horizontal overflow.
 
