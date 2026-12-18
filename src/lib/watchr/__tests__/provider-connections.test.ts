@@ -50,7 +50,7 @@ describe("provider token encryption", () => {
     expect(encrypted).not.toContain("super-secret");
     expect(decryptToken(encrypted)).toBe("super-secret-refresh-token");
     const parts = encrypted.split(".");
-    parts[2] = `${parts[2].slice(0, -1)}A`;
+    parts[1] = `${parts[1][0] === "A" ? "B" : "A"}${parts[1].slice(1)}`;
     expect(() => decryptToken(parts.join("."))).toThrow();
   });
 });

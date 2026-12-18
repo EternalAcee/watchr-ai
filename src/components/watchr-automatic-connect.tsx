@@ -324,6 +324,17 @@ export function WatchrAutomaticConnect({
               onClick={() => chooseProvider("cloudflare")}
             />
           </div>
+          <p className="mt-4 text-xs leading-5 text-white/35">
+            Using your own domain? Choose the platform hosting it, or{" "}
+            <button
+              type="button"
+              onClick={() => setStep("own-server")}
+              className="text-white/65 underline decoration-white/20 underline-offset-2 hover:text-white"
+            >
+              My own computer/server
+            </button>{" "}
+            if you run the app yourself.
+          </p>
         </div>
       ) : null}
 
@@ -411,6 +422,8 @@ export function WatchrAutomaticConnect({
                 <p className="text-sm text-white/65">
                   {provider === "netlify"
                     ? "Netlify's public API does not expose runtime security logs yet."
+                    : provider === "vercel"
+                      ? "Vercel project access is still in private beta on this account, so automatic project selection is not enabled yet."
                     : `${providerLabels[provider]} sign-in is not switched on yet.`}
                 </p>
                 <p className="mt-1 text-xs leading-5 text-white/40">
