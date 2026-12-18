@@ -20,7 +20,7 @@ Watchr AI is an open-source, Nexus-powered real-time security agent for companie
 
 1. **Connect automatically** (recommended): Watchr shows a pairing code and asks where the app lives:
    - **Supabase** (live): OAuth sign-in → project list → Connect. The connector is marked connected immediately.
-   - **Firebase** (live OAuth client): Google sign-in → Firebase project list → Connect → Cloud Logging polling. The Google OAuth app is in Testing mode with approved test users until published.
+   - **Firebase** (live OAuth client): Google sign-in → Firebase project list → Connect → Cloud Logging polling. The Google OAuth app is published to production; Google's unverified-app notice and any verification requirements are controlled by Google.
    - **Website hosting (Vercel / Netlify / Cloudflare)**: the chooser and provider steps are built, but these branches are not active. Vercel project and monitoring permissions are still private beta on the Watchr account; Netlify's public API does not expose runtime security logs.
    - **My own computer/server**: download Watchr Connect, choose the app folder, scan for a Node/Next app, start it with the local HTTP hook, and pair. No `.log` file is required.
    - **I’m not sure**: plain-language helper routes to the right choice.

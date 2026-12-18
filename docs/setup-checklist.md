@@ -36,8 +36,10 @@ Last updated: December 18, 2026.
 - [x] Production verified December 18: fresh sign-up returned to Connect your app, Supabase OAuth start redirected with the correct client ID, production callback URL and PKCE challenge, hosted folder agent started a Node app with no `.log` file, dashboard opened immediately with zero events, real login/download events arrived after connection, provider-poll endpoint returned 200, the GitHub Actions poll workflow succeeded, and the throwaway account/workspace was removed.
 - [x] Firebase project `Watchr AI` (`watchr-ai`, project number `362099813849`) created in Firebase; Google Cloud access remains with the separate Google Cloud owner account, which accepted project Owner access. Google Auth Platform branding created, Cloud Logging API verified enabled, and a Web OAuth client created with the production callback URL.
 - [x] Production verified December 18: fresh sign-up returned to Connect your app, choosing Firebase showed the enabled **Continue with Firebase** button, and the production start endpoint returned 307 to Google with the correct client ID, callback URL, Firebase and Logging read scopes, offline access, consent prompt, state, and PKCE S256 challenge. Throwaway account/workspace removed.
-- [ ] Firebase full consent/project-picker proof with a live Google session and Google OAuth app publication/verification (currently Testing mode; approved test users only).
+- [x] Interim `/privacy` and `/terms` pages published for OAuth branding, verified live, added to Google Auth Platform branding, and saved. Google OAuth publishing status changed from Testing to **In production**.
+- [ ] Firebase full consent/project-picker proof with a live Google session. Google Verification Center currently reports that verification is not required because no sensitive or restricted scopes are registered there; branding is not yet verified and Google may show its standard unverified-app notice.
 - [x] MIT License and open-source repository setup.
+- [x] Interim public privacy and terms pages added for OAuth branding; replace with reviewed legal documents before commercial launch.
 - [x] Mobile layout fixed and verified at 390px with no page-level horizontal overflow.
 
 ## Verified locally against Supabase

@@ -25,7 +25,7 @@ Live app: **https://watchr-ai.vercel.app**
 
 ## Honest limits
 
-- **Supabase and Firebase OAuth** are wired and live. Supabase is available to any Supabase user who can authorize Watchr. Watchr's Google OAuth app for Firebase is in **Testing** mode, so Google consent works only for approved test users until the app is published or verified. Vercel, Cloudflare, and Netlify show their sign-in choices but are not active: Vercel project and monitoring permissions remain in private beta on the Watchr account, and Netlify's public API does not expose runtime security logs.
+- **Supabase and Firebase OAuth** are wired and live. Supabase is available to any Supabase user who can authorize Watchr. Watchr's Google OAuth app for Firebase is published to **In production**, so the test-user allowlist no longer blocks other Google accounts. Google may still display its standard unverified-app notice, and an unverified app is subject to Google's lifetime user cap. Vercel, Cloudflare, and Netlify show their sign-in choices but are not active: Vercel project and monitoring permissions remain in private beta on the Watchr account, and Netlify's public API does not expose runtime security logs.
 - **Own computer/server** automatically supports Node/Next apps. Other app types stop before pairing and direct the user to **Connect with AI**.
 - Local helper Protect actions fall back to local blocklist/locked-account files; a backend `onAction` handler is required for real firewall/account changes.
 - Demo Lab is sample data only and never counts as a connected real app.

@@ -25,7 +25,7 @@ Updated December 18, 2026.
 | GitHub | Free | Personal account, public open-source repository. |
 | Vercel | Hobby, $0 | 1M function invocations, 4 CPU hours, 100 GB transfer, 100 deployments/day; functions max 5 min; Cron once/day. |
 | Supabase | Free, $0 | 500 MB DB, 50k MAU, 200 Realtime peak connections, 2M messages/month; pauses after 1 week of inactivity. |
-| Firebase / Google Cloud | Spark/free tier | Used for the Firebase provider connection and Cloud Logging read access. Google OAuth is in Testing mode for approved test users until published/verified. |
+| Firebase / Google Cloud | Spark/free tier | Used for the Firebase provider connection and Cloud Logging read access. Google OAuth is published to production; Google may still show an unverified-app notice while branding/scopes remain unverified. |
 | Google AI Studio / Gemini | Not needed | Removed from the required setup. |
 
 ## Onboarding flow

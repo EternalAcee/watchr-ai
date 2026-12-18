@@ -16,6 +16,7 @@
 - **Supabase & Firebase adapters first**: ready examples in `examples/supabase` and `examples/firebase`; Node/Next example in `examples/node-backend`
 - **Advanced log-file connector** (`public/watchr-connector.mjs`) remains available for servers that only expose log files
 - **Nexus agent adapter** with deterministic rules fallback (no Gemini key needed)
+- **Interim privacy and terms pages** at `/privacy` and `/terms` for OAuth branding; these are temporary hackathon documents and should be replaced with reviewed policies before commercial launch
 - **Action Guard**: auto-allows low-risk reversible actions, pauses high-risk actions, denies trusted targets, and records admin overrides
 - **Settings**: company profile, industry, timezone, default response mode, personal profile, password change, team members with roles/access, and teammate temporary-password invites
 - **Safe List**: never-block IPs, domains, and accounts
@@ -62,7 +63,7 @@ Apply in order with `supabase db push --remote --yes` or the Supabase SQL editor
 1. Sign up at `/signup` or sign in. Until an app is connected, Watchr always returns to **Connect your app**.
 2. Choose **Connect automatically**. Watchr shows a short pairing code and asks where the app lives:
    - **Supabase** (live): sign in to Supabase, choose your project, click **Connect**. The dashboard opens immediately.
-   - **Firebase** (live OAuth client): sign in with Google, choose your Firebase project, click **Connect**. Watchr reads Firebase/Google Cloud logs through the official APIs. The Google OAuth app is currently in testing mode, so only approved test users can complete Google consent until it is published.
+   - **Firebase** (live OAuth client): sign in with Google, choose your Firebase project, click **Connect**. Watchr reads Firebase/Google Cloud logs through the official APIs. The Google OAuth app is published to production; Google may still show its standard unverified-app notice while branding/scopes are unverified.
    - **Website hosting (Vercel / Netlify / Cloudflare)**: the choices and sign-in steps are present, but these branches are not active. Vercel project and monitoring permissions are still in private beta on the Watchr account; Netlify's public API does not expose runtime security logs. Use Connect with AI for now.
    - **My own computer/server**: download Watchr Connect, open it, and choose the app folder. It reads the folder, detects a Node/Next app, starts it with the local hook, and pairs with Watchr. No `.log` file is required.
    - **I’m not sure**: two plain-language choices point to the right provider or folder method.
