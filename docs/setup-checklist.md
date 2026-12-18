@@ -10,6 +10,7 @@ Last updated: December 18, 2026.
 - [x] Connected-app gate: sign-up and every sign-in without a connected app return to “Connect your app”; the dashboard opens immediately when an app connects, even with zero events.
 - [x] Onboarding location chooser: Supabase, Firebase, Website hosting (Vercel / Netlify / Cloudflare), My own computer/server, and “I’m not sure”.
 - [x] Supabase OAuth provider branch: sign-in → project list → Connect, encrypted tokens in `provider_connections`, logs API polling, GitHub Actions background poll.
+- [x] Firebase OAuth provider branch: Google sign-in → Firebase project list → Connect, encrypted tokens in `provider_connections`, Cloud Logging API polling, GitHub Actions background poll.
 - [x] Own-server folder agent: reads a Node/Next app folder, starts it with a local HTTP hook, tails any `.log` files as a bonus, and requires no `.log` file.
 - [x] One-time pairing codes and hashed connector tokens.
 - [x] Standalone Watchr Connector script (`public/watchr-connector.mjs`).
@@ -33,6 +34,9 @@ Last updated: December 18, 2026.
 - [x] Local verified December 17: fresh sign-up → Connect your app → location chooser → “I’m not sure” helper → own-server folder agent started a Node app with no `.log` file → dashboard opened immediately with zero events → real HTTP login/download events arrived after connection → mobile 390px had no overflow → throwaway account/workspace removed.
 - [x] Supabase OAuth app published under EternalAcee’s Org; client ID/secret stored only in Vercel production and local `.env.local` (never GitHub). Official logs API query verified against the Watchr project with a real failed-login probe.
 - [x] Production verified December 18: fresh sign-up returned to Connect your app, Supabase OAuth start redirected with the correct client ID, production callback URL and PKCE challenge, hosted folder agent started a Node app with no `.log` file, dashboard opened immediately with zero events, real login/download events arrived after connection, provider-poll endpoint returned 200, the GitHub Actions poll workflow succeeded, and the throwaway account/workspace was removed.
+- [x] Firebase project `Watchr AI` (`watchr-ai`, project number `362099813849`) created in Firebase; Google Cloud access remains with the separate Google Cloud owner account, which accepted project Owner access. Google Auth Platform branding created, Cloud Logging API verified enabled, and a Web OAuth client created with the production callback URL.
+- [x] Production verified December 18: fresh sign-up returned to Connect your app, choosing Firebase showed the enabled **Continue with Firebase** button, and the production start endpoint returned 307 to Google with the correct client ID, callback URL, Firebase and Logging read scopes, offline access, consent prompt, state, and PKCE S256 challenge. Throwaway account/workspace removed.
+- [ ] Firebase full consent/project-picker proof with a live Google session and Google OAuth app publication/verification (currently Testing mode; approved test users only).
 - [x] MIT License and open-source repository setup.
 - [x] Mobile layout fixed and verified at 390px with no page-level horizontal overflow.
 
@@ -58,8 +62,9 @@ Last updated: December 18, 2026.
 - Production: https://watchr-ai.vercel.app
 - Vercel project: `watchr-ai` in `eternalacee-3418` (Hobby)
 - Supabase project: `watchr-ai`, ref `coilfndaanniabzfsrzk`, region `eu-west-1`
+- Firebase / Google Cloud project: `Watchr AI`, project ID `watchr-ai`, project number `362099813849`
 - Migrations applied: `0001_init.sql`, `0002_multitenant_onboarding.sql`, `0003_connector_status.sql`, `0004_allow_duplicate_connector_names.sql`, `0005_provider_connections.sql`
 
 ## Secrets
 
-`.env.local` is gitignored and is never made public. The public repository only contains `.env.example` with empty placeholders. Server-only provider variables (`WATCHR_TOKEN_ENCRYPTION_KEY`, `WATCHR_POLL_SECRET`, `SUPABASE_OAUTH_CLIENT_ID`, `SUPABASE_OAUTH_CLIENT_SECRET`) live only in Vercel/local environment settings. Run a secret scan before changing GitHub visibility to public.
+`.env.local` is gitignored and is never made public. The public repository only contains `.env.example` with empty placeholders. Server-only provider variables (`WATCHR_TOKEN_ENCRYPTION_KEY`, `WATCHR_POLL_SECRET`, `SUPABASE_OAUTH_CLIENT_ID`, `SUPABASE_OAUTH_CLIENT_SECRET`, `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`) live only in Vercel production and local environment settings. Run a secret scan before changing GitHub visibility to public.

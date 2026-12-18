@@ -19,8 +19,9 @@ Watchr AI is an open-source, Nexus-powered real-time security agent for companie
 `/onboarding` is the “Connect your app” screen. Sign-up and every later sign-in without a connected app redirect there. The gate is a connected connector, not the first event:
 
 1. **Connect automatically** (recommended): Watchr shows a pairing code and asks where the app lives:
-   - **Supabase** (implemented): OAuth sign-in → project list → Connect. The connector is marked connected immediately.
-   - **Firebase** and **website hosting (Vercel / Netlify / Cloudflare)**: the chooser and provider steps are built; each provider sign-in activates once its OAuth client is registered. Netlify's public API does not expose runtime security logs.
+   - **Supabase** (live): OAuth sign-in → project list → Connect. The connector is marked connected immediately.
+   - **Firebase** (live OAuth client): Google sign-in → Firebase project list → Connect → Cloud Logging polling. The Google OAuth app is in Testing mode with approved test users until published.
+   - **Website hosting (Vercel / Netlify / Cloudflare)**: the chooser and provider steps are built, but these branches are not active. Vercel project and monitoring permissions are still private beta on the Watchr account; Netlify's public API does not expose runtime security logs.
    - **My own computer/server**: download Watchr Connect, choose the app folder, scan for a Node/Next app, start it with the local HTTP hook, and pair. No `.log` file is required.
    - **I’m not sure**: plain-language helper routes to the right choice.
 2. **Connect with AI**: one copyable prompt with the pairing code, URL, event list, and Protect `onAction` requirements.
@@ -47,7 +48,7 @@ When an app connects, `/api/onboarding/complete` succeeds and the control room o
 - `POST /api/connectors/[id]/token` issues a server token for Supabase/Firebase serverless setups.
 - `packages/watchr-connect` is the universal server-side connector package. It pairs with a code or uses a token, sends events to `/api/events`, polls `/api/connector/commands`, calls the app's `onAction` handler, and acknowledges delivery. Hosted copies are at `/watchr-connect.tgz` and `/watchr-connect.mjs`.
 - `public/watchr-connect-agent.mjs` is the local agent behind the downloadable launcher: it reads the chosen app folder, detects Node/Next projects, starts them with `public/watchr-node-hook.mjs` (which observes real HTTP request outcomes without reading request bodies), tails any `.log` files as a bonus, and sends events through Watchr Connect.
-- `provider_connections` stores encrypted OAuth tokens for provider connections. `GET/POST /api/provider-connections/[provider]/*` handle OAuth start, callback, project listing, and Connect. `GET /api/state` polls the current company's connected providers (throttled); `.github/workflows/provider-poll.yml` polls all connections every five minutes with `WATCHR_POLL_SECRET`.
+- `provider_connections` stores encrypted OAuth tokens for Supabase and Firebase connections. `GET/POST /api/provider-connections/[provider]/*` handle OAuth start, callback, project listing, and Connect. `GET /api/state` polls the current company's connected providers (throttled); `.github/workflows/provider-poll.yml` polls all connections every five minutes with `WATCHR_POLL_SECRET`.
 - `examples/supabase`, `examples/firebase`, and `examples/node-backend` show real integrations, including real Protect-mode action handlers.
 - `public/watchr-connector.mjs` remains the Advanced log-file connector for servers.
 - `POST /api/events` authenticates the connector token, applies its watch preferences, and stores events under that connector's organization.

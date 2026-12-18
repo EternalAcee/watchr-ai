@@ -11,7 +11,7 @@
 - **Beginner onboarding**: sign-up and every later sign-in go to **Connect your app** until an app is connected. **Connect automatically** asks where the app lives—Supabase, Firebase, website hosting, or own computer/server—or offers an “I’m not sure” helper. The dashboard opens immediately when the app connects, even before the first event arrives.
 - **Separate control-room sections**: Overview, Live Events, Incidents, Approvals, Audit Trail, Connectors, Safe List, Settings, and a separate Demo Lab sandbox
 - **Watchr Connect** server-side package (`packages/watchr-connect`) that pairs with a short code, sends real events from any backend, and runs the app's Protect-mode `onAction` handler for real blocks/locks
-- **Provider connections**: Supabase OAuth sign-in → project picker → Connect. Watchr polls the project's logs API through encrypted server-side tokens and ingests real auth, download, and firewall events. Scheduled polling runs through GitHub Actions.
+- **Provider connections**: Supabase and Firebase OAuth sign-in → project picker → Connect. Watchr polls the selected project's logs API through encrypted server-side tokens and ingests real security events. Scheduled polling runs through GitHub Actions.
 - **Own computer/server**: the downloadable Watchr Connect agent reads the selected app folder, detects a Node/Next app, starts it with a local HTTP hook, and sends real login/download/firewall events. No `.log` file is required; log files are still watched when present.
 - **Supabase & Firebase adapters first**: ready examples in `examples/supabase` and `examples/firebase`; Node/Next example in `examples/node-backend`
 - **Advanced log-file connector** (`public/watchr-connector.mjs`) remains available for servers that only expose log files
@@ -61,8 +61,9 @@ Apply in order with `supabase db push --remote --yes` or the Supabase SQL editor
 
 1. Sign up at `/signup` or sign in. Until an app is connected, Watchr always returns to **Connect your app**.
 2. Choose **Connect automatically**. Watchr shows a short pairing code and asks where the app lives:
-   - **Supabase** (implemented in this build): sign in to Supabase, choose your project, click **Connect**. The dashboard opens immediately.
-   - **Firebase**, **Website hosting (Vercel / Netlify / Cloudflare)**: the choices and sign-in steps are present; each provider needs its OAuth app registered before its button can complete. Netlify's public API does not expose runtime security logs, so that path should use Connect with AI for now.
+   - **Supabase** (live): sign in to Supabase, choose your project, click **Connect**. The dashboard opens immediately.
+   - **Firebase** (live OAuth client): sign in with Google, choose your Firebase project, click **Connect**. Watchr reads Firebase/Google Cloud logs through the official APIs. The Google OAuth app is currently in testing mode, so only approved test users can complete Google consent until it is published.
+   - **Website hosting (Vercel / Netlify / Cloudflare)**: the choices and sign-in steps are present, but these branches are not active. Vercel project and monitoring permissions are still in private beta on the Watchr account; Netlify's public API does not expose runtime security logs. Use Connect with AI for now.
    - **My own computer/server**: download Watchr Connect, open it, and choose the app folder. It reads the folder, detects a Node/Next app, starts it with the local hook, and pairs with Watchr. No `.log` file is required.
    - **I’m not sure**: two plain-language choices point to the right provider or folder method.
 3. As soon as the app connects, the control room opens. It may be empty; Watchr starts operating when events arrive.

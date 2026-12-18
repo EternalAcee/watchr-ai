@@ -1,6 +1,6 @@
 # Watchr AI — stack and setup
 
-Updated December 17, 2026.
+Updated December 18, 2026.
 
 ## One-sentence scope
 
@@ -15,7 +15,7 @@ Updated December 17, 2026.
 | Data, auth, realtime | Supabase Free — Postgres, Auth, RLS, Realtime | Secure warehouse with ID checker and intercom | Stores each company separately, protects rows with RLS, and updates the dashboard live. |
 | Hosting | GitHub Free + Vercel Hobby | Filing cabinet and automatic publisher | Push to `main` deploys automatically; every branch push gets a preview. |
 | Agent | Nexus Auto via Fireworks Responses API + deterministic rules fallback | Brain + checklist | Rules detect risk reliably; Nexus Auto (`model: auto`) explains incidents and suggests next steps. No Gemini key is required. |
-| Real connector | Watchr Connect agent + Supabase OAuth provider connection | Security camera attached to the app | Reads an app folder or connects a Supabase project, sends real events, and applies approved Protect-mode actions. |
+| Real connector | Watchr Connect agent + Supabase and Firebase OAuth provider connections | Security cameras attached to the app | Reads an app folder or connects a Supabase/Firebase project, sends real events, and applies approved Protect-mode actions. |
 | Testing | Vitest + Playwright + GitHub Actions | Checklist, robot user, inspector | Covers detection, guard, multi-company isolation, onboarding, settings, and mobile layout. |
 
 ## Accounts and free plans
@@ -25,13 +25,14 @@ Updated December 17, 2026.
 | GitHub | Free | Personal account, public open-source repository. |
 | Vercel | Hobby, $0 | 1M function invocations, 4 CPU hours, 100 GB transfer, 100 deployments/day; functions max 5 min; Cron once/day. |
 | Supabase | Free, $0 | 500 MB DB, 50k MAU, 200 Realtime peak connections, 2M messages/month; pauses after 1 week of inactivity. |
+| Firebase / Google Cloud | Spark/free tier | Used for the Firebase provider connection and Cloud Logging read access. Google OAuth is in Testing mode for approved test users until published/verified. |
 | Google AI Studio / Gemini | Not needed | Removed from the required setup. |
 
 ## Onboarding flow
 
 1. **Create account and company** — name, email, password, searchable role, searchable industry/niche (including Blockchain & Crypto), company name.
 2. **Connect your app** — every sign-in without a connected app returns here. Choose Connect automatically and pick where the app lives: Supabase, Firebase, Website hosting, My own computer/server, or I’m not sure.
-3. **Sign in and choose the project** — Supabase OAuth lists projects and connects the selected one. Own computer/server reads the app folder and starts a Node/Next app with Watchr attached.
+3. **Sign in and choose the project** — Supabase or Firebase OAuth lists projects and connects the selected one. Own computer/server reads the app folder and starts a Node/Next app with Watchr attached.
 4. **Enter the control room immediately** — the dashboard is not locked waiting for events; Watchr starts operating when events arrive.
 
 ## Control room sections
