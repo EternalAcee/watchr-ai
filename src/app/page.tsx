@@ -253,9 +253,17 @@ export default function Home() {
 
       <footer className="relative mx-auto flex max-w-6xl flex-col items-start justify-between gap-3 px-6 py-8 text-xs text-white/28 sm:flex-row sm:items-center lg:px-8">
         <p>Watchr AI · Nexus-powered security agent</p>
-        <p className="font-mono text-[10px] uppercase tracking-[0.14em]">
-          Built for IT admins · every action logged
-        </p>
+        <div className="flex flex-wrap items-center gap-4">
+          <Link href="/privacy" className="transition hover:text-white/70">
+            Privacy
+          </Link>
+          <Link href="/terms" className="transition hover:text-white/70">
+            Terms
+          </Link>
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em]">
+            Built for IT admins · every action logged
+          </p>
+        </div>
       </footer>
     </main>
   );
