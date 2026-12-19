@@ -5,14 +5,14 @@ import { ArrowLeft, ShieldCheck } from "lucide-react";
 export const metadata: Metadata = {
   title: "Privacy Notice — Watchr AI",
   description:
-    "Interim privacy notice explaining how the Watchr AI hackathon prototype handles account and connected-app security data.",
+    "How Watchr AI handles account information and security data from connected applications.",
 };
 
 const sections = [
   {
     title: "1. About this notice",
     body: [
-      "Watchr AI is an open-source hackathon prototype that helps a company watch security events from apps it chooses to connect, explain possible incidents, and record admin decisions. This is an interim notice for the prototype and will be replaced with a reviewed policy before commercial launch.",
+      "Watchr AI is an open-source security monitoring service that helps a company watch security events from apps it chooses to connect, explain possible incidents, and record admin decisions. This notice explains what we process and the choices available to you.",
       "Watchr AI is the controller of the account and workspace information described here. Each customer remains responsible for having the right to share security events from its own applications.",
     ],
   },
@@ -50,7 +50,7 @@ const sections = [
     title: "6. Your choices and contact",
     body: [
       "You can update account and workspace settings, disconnect a connected app, or contact us to request access, correction, export, or deletion of your workspace information. Removing access in a connected provider may also stop future events from being sent.",
-      "For privacy questions or requests, contact eternalacee@gmail.com. This interim notice was published on December 18, 2026.",
+      "For privacy questions or requests, contact eternalacee@gmail.com. This notice was published on December 18, 2026.",
     ],
   },
 ];
@@ -70,7 +70,7 @@ export default function PrivacyPage() {
         <header className="mt-10 border-b border-white/10 pb-8">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#9ff06b]/20 bg-[#9ff06b]/8 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#b8ff88]">
             <ShieldCheck className="size-3.5" aria-hidden />
-            Interim hackathon notice
+            Watchr AI privacy
           </div>
           <h1 className="mt-5 text-4xl font-semibold tracking-[-0.045em] text-white sm:text-5xl">
             Privacy Notice
@@ -102,7 +102,7 @@ export default function PrivacyPage() {
         </div>
 
         <footer className="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-white/35 sm:flex-row sm:items-center sm:justify-between">
-          <p>Watchr AI · Interim privacy notice</p>
+          <p>Watchr AI · Privacy Notice</p>
           <div className="flex gap-4">
             <Link href="/privacy" className="transition hover:text-white">
               Privacy

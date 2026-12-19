@@ -39,7 +39,7 @@ When an app connects, `/api/onboarding/complete` succeeds and the control room o
 - **Connectors** — connect another app with the same automatic/AI/developer choices, plus watch preferences, mode switches, and removal.
 - **Safe List** — never-block IPs, domains, and accounts.
 - **Settings** — company profile, industry, timezone, default mode, personal profile/password, team members, access levels, teammate temporary-password invites.
-- **Demo Lab** — separate Acme Demo Shop sandbox with attack, phishing, prompt-injection, normal, and reset scenarios.
+- **Demo Lab** — separate Acme Demo Shop sandbox with attack, phishing, prompt-injection, password-spray, SQL-injection, admin-change, normal, and reset scenarios.
 
 ### Connector pairing and real event ingestion
 
@@ -64,6 +64,7 @@ When an app connects, `/api/onboarding/complete` succeeds and the control room o
 ### Nexus agent
 
 - Deterministic detection and guard rules always run.
+- Detection rules cover credential attack + download, brute force without download, password spraying/credential-stuffing bursts, suspicious sign-in after failures, download/export spikes, dangerous admin changes, SQL injection/XSS/path traversal, phishing links, prompt injection, and request-abuse bursts.
 - `NEXUS_AGENT_URL` optionally lets Nexus provide the incident explanation and proposed actions.
 - Gemini was removed from the app, dependencies, environment variables, and health checks.
 

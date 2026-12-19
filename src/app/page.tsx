@@ -6,11 +6,11 @@ import {
   Check,
   FileDown,
   LockKeyhole,
-  Radar,
   ShieldCheck,
   Terminal,
   UserCheck,
 } from "lucide-react";
+import { WatchrMark } from "@/components/watchr-logo";
 
 const steps = [
   {
@@ -42,7 +42,7 @@ export default function Home() {
       <header className="relative mx-auto flex h-20 max-w-6xl items-center justify-between px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2.5">
           <span className="grid size-9 place-items-center rounded-xl border border-[#9ff06b]/25 bg-[#9ff06b]/10 text-[#b8ff88]">
-            <Radar className="size-4.5" aria-hidden />
+            <WatchrMark height={16} />
           </span>
           <span className="text-sm font-semibold tracking-[-0.02em] text-white">
             Watchr AI

@@ -113,4 +113,180 @@ describe("detection engine", () => {
     expect(threats[0].rule).toBe("prompt_injection_text");
     expect(threats[0].evidence.join(" ")).toContain("ignore previous instructions");
   });
+
+  it("detects brute force from repeated failures without requiring a download", () => {
+    const ip = "198.51.100.70";
+    const actor = "support@acme-demo.test";
+    const failures = Array.from({ length: 8 }, (_, index) =>
+      makeEvent({
+        id: `burst-${index}`,
+        eventType: "login_failed",
+        ip,
+        actor,
+        occurredAt: `2026-12-16T10:00:${String(index).padStart(2, "0")}.000Z`,
+      }),
+    );
+    const threats = detectThreats(failures, failures[failures.length - 1], trusted).filter(
+      (item) => item.rule === "login_failure_burst",
+    );
+    expect(threats).toHaveLength(1);
+    expect(threats[0].title).toContain("brute force");
+    expect(threats[0].metadata).toMatchObject({ ruleKind: "brute_force", failedCount: 8 });
+  });
+
+  it("detects password spraying across several accounts from one source", () => {
+    const ip = "198.51.100.71";
+    const actors = ["a", "b", "c", "d", "e"].map((name) => `${name}@acme-demo.test`);
+    const failures = actors.map((actor, index) =>
+      makeEvent({
+        id: `spray-${index}`,
+        eventType: "login_failed",
+        ip,
+        actor,
+        occurredAt: `2026-12-16T10:01:0${index}.000Z`,
+      }),
+    );
+    const threats = detectThreats(failures, failures[failures.length - 1], trusted).filter(
+      (item) => item.rule === "login_failure_burst",
+    );
+    expect(threats).toHaveLength(1);
+    expect(threats[0].title).toContain("password-spraying");
+    expect(threats[0].metadata).toMatchObject({
+      ruleKind: "password_spray",
+      distinctActors: 5,
+    });
+  });
+
+  it("detects a suspicious sign-in after repeated failures before any download", () => {
+    const ip = "198.51.100.72";
+    const actor = "finance@acme-demo.test";
+    const failures = Array.from({ length: 8 }, (_, index) =>
+      makeEvent({
+        id: `takeover-fail-${index}`,
+        eventType: "login_failed",
+        ip,
+        actor,
+        occurredAt: `2026-12-16T10:02:${String(index).padStart(2, "0")}.000Z`,
+      }),
+    );
+    const success = makeEvent({
+      id: "takeover-success",
+      eventType: "login_succeeded",
+      ip,
+      actor,
+      occurredAt: "2026-12-16T10:02:20.000Z",
+    });
+    const events = [...failures, success];
+    const threats = detectThreats(events, success, trusted).filter(
+      (item) => item.rule === "suspicious_signin_after_failures",
+    );
+    expect(threats).toHaveLength(1);
+    expect(threats[0].metadata).toMatchObject({ actor, ip, failedCount: 8 });
+  });
+
+  it("detects a download spike as possible exfiltration", () => {
+    const actor = "sales@acme-demo.test";
+    const ip = "198.51.100.73";
+    const files = ["customers.csv", "contracts.pdf", "pricing.xlsx", "backup.zip"];
+    const downloads = files.map((file, index) =>
+      makeEvent({
+        id: `download-spike-${index}`,
+        eventType: "file_download",
+        actor,
+        ip,
+        target: file,
+        occurredAt: `2026-12-16T10:03:0${index}.000Z`,
+      }),
+    );
+    const threats = detectThreats(downloads, downloads[downloads.length - 1], trusted).filter(
+      (item) => item.rule === "download_export_spike",
+    );
+    expect(threats).toHaveLength(1);
+    expect(threats[0].metadata).toMatchObject({ downloadCount: 4, actor, ip });
+    expect(threats[0].evidence.join(" ")).toContain("customers.csv");
+  });
+
+  it("detects a dangerous privileged role change", () => {
+    const event = makeEvent({
+      id: "admin-change",
+      eventType: "log_note",
+      actor: "contractor@acme-demo.test",
+      source: "identity-audit",
+      message: "Privilege escalation: contractor account was granted owner role outside change window.",
+    });
+    const threats = detectThreats([event], event, trusted);
+    expect(threats.map((item) => item.rule)).toContain("dangerous_admin_change");
+    const threat = threats.find((item) => item.rule === "dangerous_admin_change");
+    expect(threat?.metadata).toMatchObject({ actor: "contractor@acme-demo.test" });
+  });
+
+  it.each([
+    ["sql_injection", "Blocked request: UNION SELECT username,password FROM users"],
+    ["xss", "Blocked request containing <script>alert(1)</script>"],
+    ["path_traversal", "Blocked request for ../../etc/passwd"],
+  ])("detects %s web payloads", (category, message) => {
+    const event = makeEvent({
+      id: `web-${category}`,
+      eventType: "firewall_event",
+      ip: "203.0.113.45",
+      message,
+    });
+    const threats = detectThreats([event], event, trusted).filter(
+      (item) => item.rule === "web_attack_signature",
+    );
+    expect(threats).toHaveLength(1);
+    expect(threats[0].metadata).toMatchObject({ category, ip: "203.0.113.45" });
+  });
+
+  it("detects a sustained blocked-request burst from one IP", () => {
+    const ip = "203.0.113.46";
+    const events = Array.from({ length: 10 }, (_, index) =>
+      makeEvent({
+        id: `abuse-${index}`,
+        eventType: "firewall_event",
+        ip,
+        target: `/api/orders/${index}`,
+        message: "WAF blocked request with status 429 rate limit",
+        occurredAt: `2026-12-16T10:04:${String(index).padStart(2, "0")}.000Z`,
+      }),
+    );
+    const threats = detectThreats(events, events[events.length - 1], trusted).filter(
+      (item) => item.rule === "request_abuse_burst",
+    );
+    expect(threats).toHaveLength(1);
+    expect(threats[0].metadata).toMatchObject({ ip, requestCount: 10 });
+  });
+
+  it("stays quiet for small benign failure and download counts", () => {
+    const ip = "198.51.100.74";
+    const actor = "alex@acme-demo.test";
+    const failures = Array.from({ length: 4 }, (_, index) =>
+      makeEvent({
+        id: `low-fail-${index}`,
+        eventType: "login_failed",
+        ip,
+        actor,
+        occurredAt: `2026-12-16T10:05:0${index}.000Z`,
+      }),
+    );
+    const downloads = Array.from({ length: 2 }, (_, index) =>
+      makeEvent({
+        id: `low-download-${index}`,
+        eventType: "file_download",
+        ip,
+        actor,
+        target: `invoice-${index}.pdf`,
+        occurredAt: `2026-12-16T10:05:1${index}.000Z`,
+      }),
+    );
+    for (const event of [...failures, ...downloads]) {
+      expect(
+        detectThreats([...failures, ...downloads], event, trusted).filter((item) =>
+          ["login_failure_burst", "download_export_spike", "request_abuse_burst"].includes(
+            item.rule,
+          ),
+        ),
+      ).toEqual([]);
+    }
+  });
 });

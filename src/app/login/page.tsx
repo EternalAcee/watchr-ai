@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { ArrowLeft, Radar, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { WatchrMark } from "@/components/watchr-logo";
 import { isDemoMode } from "@/lib/supabase/config";
 import { LoginForm } from "./login-form";
 
@@ -25,7 +26,7 @@ export default async function LoginPage() {
           </Link>
           <div className="space-y-5">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#9ff06b]/20 bg-[#9ff06b]/8 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-[#b8ff88]">
-              <Radar className="size-3.5" aria-hidden />
+              <WatchrMark height={12} />
               Watchr AI · admin access
             </div>
             <h1 className="max-w-xl text-4xl font-semibold tracking-[-0.04em] text-balance sm:text-5xl">

@@ -16,7 +16,7 @@ test("landing page offers account creation and sign-in", async ({ page }) => {
 });
 
 test("control room sections each have their own page", async ({ page }) => {
-  await page.goto("/admin");
+  await page.goto("/admin", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: /Good to see you, Maya/ })).toBeVisible();
 
   const sections = [
@@ -30,7 +30,7 @@ test("control room sections each have their own page", async ({ page }) => {
   ] as const;
 
   for (const [path, heading] of sections) {
-    await page.goto(path);
+    await page.goto(path, { waitUntil: "domcontentloaded" });
     await expect(
       page.getByRole("heading", { name: heading, exact: true }).first(),
     ).toBeVisible();
@@ -64,6 +64,30 @@ test("Demo Lab prompt injection pauses destructive action and denies trusted IP"
   await page.getByRole("button", { name: "Stop" }).click();
   await expect(page.getByText("Rejected", { exact: true })).toBeVisible();
   await expect(page.getByText("Resolved").first()).toBeVisible();
+});
+
+test("Demo Lab expanded detections flag password spray, SQL injection, and admin changes", async ({
+  page,
+}) => {
+  await page.goto("/admin/demo");
+  await page.getByRole("button", { name: "Reset demo" }).click();
+
+  await page.getByRole("button", { name: "Test password spray" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Possible password-spraying attack" }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Reset demo" }).click();
+  await page.getByRole("button", { name: "Test SQL injection" }).click();
+  await expect(
+    page.getByRole("heading", { name: "SQL injection attempt detected" }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Reset demo" }).click();
+  await page.getByRole("button", { name: "Test admin change" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Suspicious privileged access change" }),
+  ).toBeVisible();
 });
 
 test("mobile overview fits the viewport", async ({ page }) => {

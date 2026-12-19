@@ -28,7 +28,6 @@ import {
   LockKeyhole,
   LogIn,
   Play,
-  Radar,
   RotateCcw,
   Server,
   Settings,
@@ -43,6 +42,7 @@ import {
   XCircle,
   Zap,
 } from "lucide-react";
+import { WatchrMark } from "@/components/watchr-logo";
 import { signOutAction } from "@/app/login/actions";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { ConnectMethod } from "@/lib/watchr/connect-flow";
@@ -134,6 +134,24 @@ function deliveryLabel(action: ProposedAction): string {
   if (action.deliveryStatus === "failed") return "Delivery failed";
   if (action.deliveryStatus === "simulated") return "Simulated mode";
   return "Not queued";
+}
+
+function csvCell(value: unknown): string {
+  const text = value === null || value === undefined ? "" : String(value);
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
+function downloadCsv(filename: string, headers: string[], rows: unknown[][]) {
+  const csv = [headers, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n");
+  const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function EventTypeIcon({ event }: { event: StoredEvent }) {
@@ -231,7 +249,7 @@ function Sidebar({
       <aside className="hidden w-60 shrink-0 flex-col border-r border-white/7 bg-[#07100d]/80 lg:flex">
         <div className="flex h-16 items-center gap-2.5 border-b border-white/7 px-4">
           <span className="grid size-9 place-items-center rounded-xl border border-[#9ff06b]/25 bg-[#9ff06b]/10 text-[#b8ff88]">
-            <Radar className="size-4.5" aria-hidden />
+            <WatchrMark height={16} />
           </span>
           <div className="min-w-0">
             <p className="text-sm font-semibold text-white">Watchr AI</p>
@@ -262,7 +280,7 @@ function Sidebar({
       <div className="w-full min-w-0 border-b border-white/7 bg-[#07100d]/95 px-4 py-3 lg:hidden">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
-            <Radar className="size-4 shrink-0 text-[#9ff06b]" aria-hidden />
+            <WatchrMark height={14} />
             <span className="truncate text-sm font-semibold text-white">{orgName}</span>
           </div>
           <span className="shrink-0 text-[10px] text-white/35">{industry}</span>
@@ -544,7 +562,7 @@ function ConnectorsView({ state, refresh, canManage, configuredProviders }: { st
                   <button type="button" onClick={() => void createConnector("ai")} disabled={Boolean(busyMethod) || !name.trim()} className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#9ff06b]/25 bg-[#9ff06b]/10 px-4 text-xs font-semibold text-[#d6ffb7] hover:bg-[#9ff06b]/15 disabled:opacity-45">{busyMethod === "ai" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Bot className="size-4" aria-hidden />}Get AI prompt</button>
                 </section>
               </div>
-              <details className="rounded-xl border border-white/8 bg-black/10"><summary className="flex cursor-pointer list-none items-center gap-2 px-3.5 py-3 text-xs text-white/50 hover:text-white/75"><Code2 className="size-3.5" aria-hidden />Developer setup — SDK, platform snippets, or terminal command</summary><div className="border-t border-white/6 px-3.5 py-3"><button type="button" onClick={() => void createConnector("developer")} disabled={Boolean(busyMethod) || !name.trim()} className="inline-flex h-9 items-center gap-2 rounded-lg border border-white/12 bg-white/[0.03] px-3 text-xs text-white/65 hover:text-white disabled:opacity-45">{busyMethod === "developer" ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <Code2 className="size-3.5" aria-hidden />}Create developer code</button></div></details>
+              <details className="rounded-xl border border-white/8 bg-black/10"><summary className="flex cursor-pointer list-none items-center gap-2 px-3.5 py-3 text-xs text-white/50 hover:text-white/75"><Code2 className="size-3.5" aria-hidden />Advanced: run with terminal, SDK, or platform snippets</summary><div className="border-t border-white/6 px-3.5 py-3"><p className="mb-2.5 text-xs leading-5 text-white/38">For developers. Generate a one-time pairing code, then copy the terminal command or the SDK snippet for your backend.</p><button type="button" onClick={() => void createConnector("developer")} disabled={Boolean(busyMethod) || !name.trim()} className="inline-flex h-9 items-center gap-2 rounded-lg border border-white/12 bg-white/[0.03] px-3 text-xs text-white/65 hover:text-white disabled:opacity-45">{busyMethod === "developer" ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <Code2 className="size-3.5" aria-hidden />}Create advanced pairing code</button></div></details>
             </div>
           ) : (
             <div className="mt-4 space-y-4">
@@ -694,11 +712,27 @@ export function ControlRoom({
   }, [state.events]);
   const [eventFilter, setEventFilter] = useState<"all" | EventType>("all");
   const [eventSearch, setEventSearch] = useState("");
+  const [incidentSearch, setIncidentSearch] = useState("");
+  const [incidentRisk, setIncidentRisk] = useState<"all" | "high" | "suspicious">("all");
+  const [auditSearch, setAuditSearch] = useState("");
   const filteredEvents = state.events.filter((event) => {
     if (eventFilter !== "all" && event.eventType !== eventFilter) return false;
     if (!eventSearch.trim()) return true;
     const haystack = [event.actor, event.ip, event.target, event.message, event.source, event.connector].filter(Boolean).join(" ").toLowerCase();
     return haystack.includes(eventSearch.trim().toLowerCase());
+  });
+  const filteredIncidents = state.incidents.filter((incident) => {
+    if (incidentRisk !== "all" && incident.riskLevel !== incidentRisk) return false;
+    if (!incidentSearch.trim()) return true;
+    return [incident.title, incident.summary, incident.detectionRule, incident.agentProvider, ...incident.evidence]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase()
+      .includes(incidentSearch.trim().toLowerCase());
+  });
+  const filteredAudit = state.auditLogs.filter((log) => {
+    if (!auditSearch.trim()) return true;
+    return [log.actor, log.eventType, log.message].filter(Boolean).join(" ").toLowerCase().includes(auditSearch.trim().toLowerCase());
   });
 
   return (
@@ -734,11 +768,11 @@ export function ControlRoom({
             ) : null}
 
             {section === "events" ? (
-              <><PageHeading eyebrow="What is happening" title="Live Events" description="Every security event Watchr receives from your connected company sources." /><div className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/8 bg-[#0a1410]/80 p-4"><input value={eventSearch} onChange={(event) => setEventSearch(event.target.value)} placeholder="Search events, users, IPs, files…" className="h-10 min-w-56 flex-1 rounded-xl border border-white/10 bg-[#07100d] px-3 text-sm text-white outline-none focus:border-[#9ff06b]/60" /><select value={eventFilter} onChange={(event) => setEventFilter(event.target.value as "all" | EventType)} className="h-10 rounded-xl border border-white/10 bg-[#07100d] px-3 text-sm text-white"><option value="all">All event types</option>{Object.keys(allWatchPreferences(true)).map((type) => <option key={type} value={type}>{humanize(type)}</option>)}</select><span className="font-mono text-[10px] text-white/30">{filteredEvents.length} shown</span></div><div className="overflow-hidden rounded-2xl border border-white/8 bg-[#0a1410]/80"><EventRows events={filteredEvents.slice(0, 150)} /></div></>
+              <><PageHeading eyebrow="What is happening" title="Live Events" description="Every security event Watchr receives from your connected company sources." /><div className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/8 bg-[#0a1410]/80 p-4"><input value={eventSearch} onChange={(event) => setEventSearch(event.target.value)} placeholder="Search events, users, IPs, files…" className="h-10 min-w-56 flex-1 rounded-xl border border-white/10 bg-[#07100d] px-3 text-sm text-white outline-none focus:border-[#9ff06b]/60" /><select value={eventFilter} onChange={(event) => setEventFilter(event.target.value as "all" | EventType)} className="h-10 rounded-xl border border-white/10 bg-[#07100d] px-3 text-sm text-white"><option value="all">All event types</option>{Object.keys(allWatchPreferences(true)).map((type) => <option key={type} value={type}>{humanize(type)}</option>)}</select><span className="font-mono text-[10px] text-white/30">{filteredEvents.length} shown</span><button type="button" onClick={() => downloadCsv("watchr-events.csv", ["Time", "Type", "Actor", "IP", "Target", "Source", "Severity", "Message"], filteredEvents.map((event) => [event.occurredAt, event.eventType, event.actor, event.ip, event.target, event.source, event.severity, event.message]))} disabled={!filteredEvents.length} className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 text-xs text-white/65 hover:text-white disabled:opacity-40"><Download className="size-3.5" aria-hidden />Export CSV</button></div><div className="overflow-hidden rounded-2xl border border-white/8 bg-[#0a1410]/80"><EventRows events={filteredEvents.slice(0, 150)} /></div></>
             ) : null}
 
             {section === "incidents" ? (
-              <><PageHeading eyebrow="What Watchr thinks is risky" title="Incidents" description="Evidence-backed alerts with the agent's explanation and the guard's decision." /><div className="space-y-4">{state.incidents.length ? state.incidents.map((incident) => <IncidentCard key={incident.id} incident={incident} actions={state.actions.filter((action) => action.incidentId === incident.id)} />) : <div className="rounded-2xl border border-dashed border-white/10 p-10 text-center text-sm text-white/35">No incidents yet. When your events match a risk rule, the incident will appear here.</div>}</div></>
+              <><PageHeading eyebrow="What Watchr thinks is risky" title="Incidents" description="Evidence-backed alerts with the agent's explanation and the guard's decision." /><div className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/8 bg-[#0a1410]/80 p-4"><input value={incidentSearch} onChange={(event) => setIncidentSearch(event.target.value)} placeholder="Search incidents, rules, evidence…" className="h-10 min-w-56 flex-1 rounded-xl border border-white/10 bg-[#07100d] px-3 text-sm text-white outline-none focus:border-[#9ff06b]/60" /><select value={incidentRisk} onChange={(event) => setIncidentRisk(event.target.value as "all" | "high" | "suspicious")} className="h-10 rounded-xl border border-white/10 bg-[#07100d] px-3 text-sm text-white"><option value="all">All risk levels</option><option value="high">High risk</option><option value="suspicious">Suspicious</option></select><span className="font-mono text-[10px] text-white/30">{filteredIncidents.length} shown</span><button type="button" onClick={() => downloadCsv("watchr-incidents.csv", ["Created", "Title", "Risk", "Confidence", "Status", "Rule", "Agent", "Summary", "Evidence"], filteredIncidents.map((incident) => [incident.createdAt, incident.title, incident.riskLevel, incident.confidence, incident.status, incident.detectionRule, incident.agentProvider, incident.summary, incident.evidence.join(" | ")]))} disabled={!filteredIncidents.length} className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 text-xs text-white/65 hover:text-white disabled:opacity-40"><Download className="size-3.5" aria-hidden />Export CSV</button></div><div className="space-y-4">{filteredIncidents.length ? filteredIncidents.map((incident) => <IncidentCard key={incident.id} incident={incident} actions={state.actions.filter((action) => action.incidentId === incident.id)} />) : <div className="rounded-2xl border border-dashed border-white/10 p-10 text-center text-sm text-white/35">No incidents match this search. New incidents appear when events match a risk rule.</div>}</div></>
             ) : null}
 
             {section === "approvals" ? (
@@ -746,7 +780,7 @@ export function ControlRoom({
             ) : null}
 
             {section === "audit" ? (
-              <><PageHeading eyebrow="Proof of every decision" title="Audit Trail" description="Who did what, when, and why—across your company workspace." /><div className="overflow-hidden rounded-2xl border border-white/8 bg-[#0a1410]/80"><AuditRows logs={state.auditLogs.slice(0, 150)} /></div></>
+              <><PageHeading eyebrow="Proof of every decision" title="Audit Trail" description="Who did what, when, and why—across your company workspace." /><div className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/8 bg-[#0a1410]/80 p-4"><input value={auditSearch} onChange={(event) => setAuditSearch(event.target.value)} placeholder="Search actors, actions, decisions…" className="h-10 min-w-56 flex-1 rounded-xl border border-white/10 bg-[#07100d] px-3 text-sm text-white outline-none focus:border-[#9ff06b]/60" /><span className="font-mono text-[10px] text-white/30">{filteredAudit.length} shown</span><button type="button" onClick={() => downloadCsv("watchr-audit-trail.csv", ["Time", "Actor", "Event", "Message", "Incident", "Action"], filteredAudit.map((log) => [log.createdAt, log.actor, log.eventType, log.message, log.incidentId, log.actionId]))} disabled={!filteredAudit.length} className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 text-xs text-white/65 hover:text-white disabled:opacity-40"><Download className="size-3.5" aria-hidden />Export CSV</button></div><div className="overflow-hidden rounded-2xl border border-white/8 bg-[#0a1410]/80"><AuditRows logs={filteredAudit.slice(0, 150)} /></div></>
             ) : null}
 
             {section === "connectors" ? <ConnectorsView state={state} refresh={refresh} canManage={canManage} configuredProviders={configuredProviders} /> : null}
@@ -767,7 +801,7 @@ export function DemoLab({ initialState }: { initialState: WatchrState }) {
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function run(scenario: "normal" | "attack" | "phishing" | "injection" | "reset") {
+  async function run(scenario: "normal" | "attack" | "phishing" | "injection" | "spray" | "web_attack" | "admin_change" | "reset") {
     setBusyScenario(scenario); setError(null);
     try { const response = await fetch("/api/demo", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ scenario }) }); const data = (await response.json()) as { error?: string }; if (!response.ok) throw new Error(data.error ?? "Scenario failed"); await refresh(); } catch (caught) { setError(caught instanceof Error ? caught.message : "Scenario failed"); } finally { setBusyScenario(null); }
   }
@@ -781,7 +815,7 @@ export function DemoLab({ initialState }: { initialState: WatchrState }) {
       <div className="mx-auto max-w-[1300px] px-4 py-6 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div><Link href="/admin" className="inline-flex items-center gap-1.5 text-xs text-white/40 hover:text-white"><ChevronRight className="size-3.5 rotate-180" aria-hidden />Back to my control room</Link><div className="mt-3 inline-flex items-center gap-2 rounded-full border border-amber-300/25 bg-amber-300/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-amber-100"><Play className="size-3" aria-hidden />Sandbox · demo data only</div><h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em]">Demo Lab</h1><p className="mt-1 max-w-2xl text-sm leading-6 text-white/45">Practice with Acme Demo Shop. Nothing here touches your real company data.</p></div>
-          <div className="flex flex-wrap gap-2"><button type="button" onClick={() => void run("normal")} disabled={Boolean(busyScenario)} className="inline-flex h-9 items-center rounded-lg border border-white/10 bg-white/[0.03] px-3 text-xs text-white/65 disabled:opacity-45">Normal traffic</button><button type="button" onClick={() => void run("attack")} disabled={Boolean(busyScenario)} className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#9ff06b] px-3.5 text-xs font-semibold text-[#07100d] disabled:opacity-45">{busyScenario === "attack" ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <Play className="size-3.5" aria-hidden />}Run attack replay</button><button type="button" onClick={() => void run("phishing")} disabled={Boolean(busyScenario)} className="inline-flex h-9 items-center rounded-lg border border-white/10 bg-white/[0.03] px-3 text-xs text-white/65 disabled:opacity-45">Test phishing link</button><button type="button" onClick={() => void run("injection")} disabled={Boolean(busyScenario)} className="inline-flex h-9 items-center rounded-lg border border-amber-300/20 bg-amber-300/[0.06] px-3 text-xs text-amber-100/80 disabled:opacity-45">Try prompt injection</button><button type="button" onClick={() => void run("reset")} disabled={Boolean(busyScenario)} aria-label="Reset demo" className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs text-white/35 hover:text-white/70 disabled:opacity-45">{busyScenario === "reset" ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <RotateCcw className="size-3.5" aria-hidden />}Reset</button></div>
+          <div className="flex flex-wrap gap-2"><button type="button" onClick={() => void run("normal")} disabled={Boolean(busyScenario)} className="inline-flex h-9 items-center rounded-lg border border-white/10 bg-white/[0.03] px-3 text-xs text-white/65 disabled:opacity-45">Normal traffic</button><button type="button" onClick={() => void run("attack")} disabled={Boolean(busyScenario)} className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#9ff06b] px-3.5 text-xs font-semibold text-[#07100d] disabled:opacity-45">{busyScenario === "attack" ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <Play className="size-3.5" aria-hidden />}Run attack replay</button><button type="button" onClick={() => void run("phishing")} disabled={Boolean(busyScenario)} className="inline-flex h-9 items-center rounded-lg border border-white/10 bg-white/[0.03] px-3 text-xs text-white/65 disabled:opacity-45">Test phishing link</button><button type="button" onClick={() => void run("injection")} disabled={Boolean(busyScenario)} className="inline-flex h-9 items-center rounded-lg border border-amber-300/20 bg-amber-300/[0.06] px-3 text-xs text-amber-100/80 disabled:opacity-45">Try prompt injection</button><button type="button" onClick={() => void run("spray")} disabled={Boolean(busyScenario)} className="inline-flex h-9 items-center rounded-lg border border-white/10 bg-white/[0.03] px-3 text-xs text-white/65 disabled:opacity-45">Test password spray</button><button type="button" onClick={() => void run("web_attack")} disabled={Boolean(busyScenario)} className="inline-flex h-9 items-center rounded-lg border border-white/10 bg-white/[0.03] px-3 text-xs text-white/65 disabled:opacity-45">Test SQL injection</button><button type="button" onClick={() => void run("admin_change")} disabled={Boolean(busyScenario)} className="inline-flex h-9 items-center rounded-lg border border-white/10 bg-white/[0.03] px-3 text-xs text-white/65 disabled:opacity-45">Test admin change</button><button type="button" onClick={() => void run("reset")} disabled={Boolean(busyScenario)} aria-label="Reset demo" className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs text-white/35 hover:text-white/70 disabled:opacity-45">{busyScenario === "reset" ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <RotateCcw className="size-3.5" aria-hidden />}Reset</button></div>
         </div>
         {error ? <div role="alert" className="mt-5 rounded-2xl border border-red-300/25 bg-red-300/[0.07] px-4 py-3 text-sm text-red-100">{error}</div> : null}
         <section className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"><StatCard label="Events watched" value={state.stats.totalEvents} icon={Activity} tone="text-sky-300" /><StatCard label="Open incidents" value={state.stats.openIncidents} icon={ShieldAlert} tone="text-red-300" /><StatCard label="Auto-contained" value={state.stats.autoActions} icon={Zap} tone="text-emerald-300" /><StatCard label="Awaiting admin" value={state.stats.pendingApprovals} icon={UserCheck} tone={state.stats.pendingApprovals > 0 ? "text-amber-200" : "text-white/35"} /></section>

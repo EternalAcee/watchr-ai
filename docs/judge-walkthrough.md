@@ -12,6 +12,7 @@ Live app: **https://watchr-ai.vercel.app**
    - Expect an incident titled **Likely credential attack in progress**.
    - Nexus Auto (or deterministic rules fallback) explains the risk.
    - The Action Guard marks low-risk reversible actions **Auto Executed** and records them in **Audit Trail**.
+   - Demo Lab also includes **Test password spray**, **Test SQL injection**, and **Test admin change** to demonstrate the expanded detections.
 4. For the manual local proof, download **Watchr Connect** from **My own computer/server**, open it, and choose a Node/Next app folder. It reads the folder, starts the app with the local HTTP hook, and pairs with Watchr—no `.log` file is required.
 
 ## What to look for
@@ -20,6 +21,8 @@ Live app: **https://watchr-ai.vercel.app**
 - **Dashboard opens on connection, not on events**: after Connect, the dashboard is available immediately.
 - **Real events**: Supabase and Firebase connections pull security events from the selected project through the official logs APIs. Local Node apps send real HTTP login/download outcomes through the local hook.
 - **Nexus + Action Guard**: incidents show plain-English reasoning and safe decisions.
+- **Expanded detections**: brute force, password spraying/credential-stuffing bursts, suspicious sign-in after failures, export/download spikes, dangerous privileged-access changes, SQL injection/XSS/path traversal, and request-abuse bursts.
+- **Investigation tools**: search/filter events and incidents, search the audit trail, and export events, incidents, or audit records as CSV.
 - **Separate company workspaces**: every company has its own organization, connectors, events, incidents, safe list, and team.
 - **Mobile**: layouts fit a 390px viewport.
 

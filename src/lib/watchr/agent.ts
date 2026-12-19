@@ -131,6 +131,158 @@ export function buildRuleAnalysis(
         reversible: true,
       });
     }
+  } else if (candidate.rule === "login_failure_burst") {
+    const ip = typeof candidate.metadata.ip === "string" ? candidate.metadata.ip : null;
+    const actor =
+      typeof candidate.metadata.actor === "string" ? candidate.metadata.actor : null;
+    const failedCount =
+      typeof candidate.metadata.failedCount === "number"
+        ? candidate.metadata.failedCount
+        : 0;
+    const distinctActors =
+      typeof candidate.metadata.distinctActors === "number"
+        ? candidate.metadata.distinctActors
+        : 0;
+    const distinctIps =
+      typeof candidate.metadata.distinctIps === "number"
+        ? candidate.metadata.distinctIps
+        : 0;
+    const ruleKind =
+      typeof candidate.metadata.ruleKind === "string"
+        ? candidate.metadata.ruleKind
+        : "brute_force";
+
+    if (ruleKind === "password_spray") {
+      explanation = `Watchr saw ${failedCount} failed sign-ins against ${distinctActors} different accounts from ${ip ?? "one source"} within 15 minutes. That pattern is consistent with password spraying or credential stuffing, so it recommends blocking the source while an admin reviews the targeted accounts.`;
+    } else if (ruleKind === "distributed_guessing") {
+      explanation = `Watchr saw ${failedCount} failed sign-ins for ${actor ?? "one account"} from ${distinctIps} different IP addresses within 15 minutes. This looks like distributed password guessing, so it recommends blocking the source and reviewing the targeted account.`;
+    } else {
+      explanation = `Watchr saw ${failedCount} failed sign-ins for ${actor ?? "an account"} from ${ip ?? "one source"} within 15 minutes. This matches a brute-force password attack, so it recommends blocking the source before the attacker can succeed.`;
+    }
+
+    if (ip) {
+      actions.push({
+        actionType: "block_ip",
+        target: ip,
+        rationale:
+          "Block the source IP responsible for the repeated failed-login burst.",
+        riskLevel: "high",
+        reversible: true,
+      });
+    }
+  } else if (candidate.rule === "suspicious_signin_after_failures") {
+    const ip = typeof candidate.metadata.ip === "string" ? candidate.metadata.ip : null;
+    const actor =
+      typeof candidate.metadata.actor === "string" ? candidate.metadata.actor : null;
+    const failedCount =
+      typeof candidate.metadata.failedCount === "number"
+        ? candidate.metadata.failedCount
+        : 0;
+    explanation = `Watchr saw ${failedCount} failed sign-ins followed by a successful sign-in for ${actor ?? "an account"} from ${ip ?? "one source"} within 15 minutes. This suggests a possible account takeover, so it recommends blocking the source and temporarily locking the account.`;
+
+    if (ip) {
+      actions.push({
+        actionType: "block_ip",
+        target: ip,
+        rationale: "Block the source IP that succeeded after repeated failures.",
+        riskLevel: "high",
+        reversible: true,
+      });
+    }
+    if (actor) {
+      actions.push({
+        actionType: "lock_account",
+        target: actor,
+        rationale: "Temporarily lock the account until an admin confirms the sign-in.",
+        riskLevel: "high",
+        reversible: true,
+      });
+    }
+  } else if (candidate.rule === "download_export_spike") {
+    const ip = typeof candidate.metadata.ip === "string" ? candidate.metadata.ip : null;
+    const actor =
+      typeof candidate.metadata.actor === "string" ? candidate.metadata.actor : null;
+    const downloadCount =
+      typeof candidate.metadata.downloadCount === "number"
+        ? candidate.metadata.downloadCount
+        : 0;
+    const files = Array.isArray(candidate.metadata.files)
+      ? candidate.metadata.files.filter((item): item is string => typeof item === "string")
+      : [];
+    explanation = `Watchr recorded ${downloadCount} downloads by ${actor ?? ip ?? "one source"} within 10 minutes${files.length ? `, including ${files.slice(0, 3).join(", ")}` : ""}. That export spike could indicate data exfiltration, so it recommends pausing the source and protecting the account.`;
+
+    if (ip) {
+      actions.push({
+        actionType: "block_ip",
+        target: ip,
+        rationale: "Block the source IP during the unusual download spike.",
+        riskLevel: "high",
+        reversible: true,
+      });
+    }
+    if (actor) {
+      actions.push({
+        actionType: "lock_account",
+        target: actor,
+        rationale: "Temporarily lock the account responsible for the export spike.",
+        riskLevel: "high",
+        reversible: true,
+      });
+    }
+  } else if (candidate.rule === "dangerous_admin_change") {
+    const actor =
+      typeof candidate.metadata.actor === "string" ? candidate.metadata.actor : null;
+    const patterns = Array.isArray(candidate.metadata.matchedPatterns)
+      ? candidate.metadata.matchedPatterns.filter(
+          (item): item is string => typeof item === "string",
+        )
+      : [];
+    explanation = `Watchr found a privileged access or security-control change${actor ? ` by ${actor}` : ""}: ${patterns.join(", ") || "suspicious admin activity"}. Watchr recommends temporarily locking the actor until an administrator confirms the change was authorized.`;
+
+    if (actor) {
+      actions.push({
+        actionType: "lock_account",
+        target: actor,
+        rationale:
+          "Pause the actor's access while the privileged change is verified.",
+        riskLevel: "high",
+        reversible: true,
+      });
+    }
+  } else if (candidate.rule === "web_attack_signature") {
+    const ip = typeof candidate.metadata.ip === "string" ? candidate.metadata.ip : null;
+    const category =
+      typeof candidate.metadata.category === "string"
+        ? candidate.metadata.category.replace(/_/g, " ")
+        : "web attack";
+    explanation = `Watchr found a high-confidence ${category} payload from ${ip ?? "an unknown source"}. The request matches a known web-attack pattern, so it recommends blocking the source while the application owner reviews the targeted endpoint.`;
+
+    if (ip) {
+      actions.push({
+        actionType: "block_ip",
+        target: ip,
+        rationale: "Block the source IP that sent the web-attack payload.",
+        riskLevel: "high",
+        reversible: true,
+      });
+    }
+  } else if (candidate.rule === "request_abuse_burst") {
+    const ip = typeof candidate.metadata.ip === "string" ? candidate.metadata.ip : null;
+    const requestCount =
+      typeof candidate.metadata.requestCount === "number"
+        ? candidate.metadata.requestCount
+        : 0;
+    explanation = `Watchr recorded ${requestCount} blocked or rate-limited requests from ${ip ?? "one source"} within five minutes. This burst suggests automated scanning, API abuse, or a denial-of-service attempt, so it recommends blocking the source IP.`;
+
+    if (ip) {
+      actions.push({
+        actionType: "block_ip",
+        target: ip,
+        rationale: "Block the source IP responsible for the request burst.",
+        riskLevel: "high",
+        reversible: true,
+      });
+    }
   }
 
   return {
@@ -167,6 +319,7 @@ function safeEvidenceSummary(candidate: DetectionCandidate): string {
         actor: candidate.metadata.actor ?? null,
         hostname: candidate.metadata.hostname ?? null,
         fileName: candidate.metadata.fileName ?? null,
+        ruleKind: candidate.metadata.ruleKind ?? candidate.metadata.category ?? null,
       },
     },
     null,

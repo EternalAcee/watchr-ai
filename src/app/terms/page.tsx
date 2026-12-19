@@ -5,15 +5,15 @@ import { ArrowLeft, FileText } from "lucide-react";
 export const metadata: Metadata = {
   title: "Terms of Use — Watchr AI",
   description:
-    "Interim terms for the Watchr AI hackathon prototype and its connected-app security monitoring features.",
+    "Terms for using Watchr AI and its connected-application security monitoring features.",
 };
 
 const sections = [
   {
     title: "1. Prototype terms",
     body: [
-      "Watchr AI is an open-source hackathon prototype provided for evaluation and controlled use. By creating a workspace or connecting an app, you agree to these interim terms. If you use Watchr for an organization, you confirm that you are authorized to connect its apps and share the relevant security events.",
-      "These terms are temporary and will be replaced before a commercial launch. The open-source license in the GitHub repository governs use of the source code; these terms govern use of the hosted service.",
+      "Watchr AI is an open-source security monitoring service. By creating a workspace or connecting an app, you agree to these terms. If you use Watchr for an organization, you confirm that you are authorized to connect its apps and share the relevant security events.",
+      "Some features may be provided as previews or evaluations and may change as the service develops. The open-source license in the GitHub repository governs use of the source code; these terms govern use of the hosted service.",
     ],
   },
   {
@@ -40,7 +40,7 @@ const sections = [
   {
     title: "5. Availability and security",
     body: [
-      "The prototype is provided on an as-is and as-available basis without warranties to the extent permitted by law. Features may change, break, or be removed during the buildathon and testing period. We do not promise uninterrupted availability, error-free detection, or that a proposed action will always succeed.",
+      "The service is provided on an as-is and as-available basis without warranties to the extent permitted by law. Features may change, break, or be removed as the service develops. We do not promise uninterrupted availability, error-free detection, or that a proposed action will always succeed.",
       "We use reasonable safeguards for a prototype, including encrypted provider tokens and workspace separation, but no system is perfectly secure. You should not connect production systems or sensitive regulated data unless you have independently reviewed the risks and have a fallback plan.",
     ],
   },
@@ -53,7 +53,7 @@ const sections = [
   {
     title: "7. Changes and contact",
     body: [
-      "We may update these interim terms as the prototype changes. The effective date at the top shows the current version. You can stop using Watchr at any time, disconnect connected apps, and request workspace deletion.",
+      "We may update these terms as the service changes. The effective date at the top shows the current version. You can stop using Watchr at any time, disconnect connected apps, and request workspace deletion.",
       "Questions about these terms can be sent to eternalacee@gmail.com. These terms were published on December 18, 2026.",
     ],
   },
@@ -74,7 +74,7 @@ export default function TermsPage() {
         <header className="mt-10 border-b border-white/10 pb-8">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#9ff06b]/20 bg-[#9ff06b]/8 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#b8ff88]">
             <FileText className="size-3.5" aria-hidden />
-            Interim hackathon terms
+            Watchr AI terms
           </div>
           <h1 className="mt-5 text-4xl font-semibold tracking-[-0.045em] text-white sm:text-5xl">
             Terms of Use
@@ -106,7 +106,7 @@ export default function TermsPage() {
         </div>
 
         <footer className="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-white/35 sm:flex-row sm:items-center sm:justify-between">
-          <p>Watchr AI · Interim terms of use</p>
+          <p>Watchr AI · Terms of Use</p>
           <div className="flex gap-4">
             <Link href="/privacy" className="transition hover:text-white">
               Privacy

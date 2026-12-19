@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { ArrowLeft, Radar, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { WatchrMark } from "@/components/watchr-logo";
 import { isDemoMode } from "@/lib/supabase/config";
 import { getAdminSession } from "@/lib/watchr/auth";
 import { switchAccountAction } from "@/app/login/actions";
@@ -20,7 +21,7 @@ export default async function SignupPage() {
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_15%,rgba(159,240,107,0.12),transparent_34%)]" />
         <section className="relative w-full max-w-lg rounded-3xl border border-white/10 bg-[#0a1410]/92 p-8 text-center shadow-[0_28px_80px_rgba(0,0,0,0.42)]">
           <div className="mx-auto grid size-12 place-items-center rounded-2xl border border-[#9ff06b]/25 bg-[#9ff06b]/10 text-[#b8ff88]">
-            <Radar className="size-5" aria-hidden />
+            <WatchrMark height={18} />
           </div>
           <p className="mt-5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#9ff06b]">
             Already signed in
@@ -70,7 +71,7 @@ export default async function SignupPage() {
             Back to overview
           </Link>
           <div className="inline-flex items-center gap-2 rounded-full border border-[#9ff06b]/20 bg-[#9ff06b]/8 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#b8ff88]">
-            <Radar className="size-3.5" aria-hidden />
+            <WatchrMark height={12} />
             Create your company workspace
           </div>
           <h1 className="max-w-lg text-4xl font-semibold tracking-[-0.045em] text-balance sm:text-5xl">

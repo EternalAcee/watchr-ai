@@ -6,6 +6,8 @@ import type {
 } from "./types";
 
 const FIFTEEN_MINUTES_MS = 15 * 60 * 1000;
+const TEN_MINUTES_MS = 10 * 60 * 1000;
+const FIVE_MINUTES_MS = 5 * 60 * 1000;
 
 const SUSPICIOUS_TLDS = new Set([
   "zip",
@@ -310,6 +312,310 @@ function detectPromptInjection(event: StoredEvent): DetectionCandidate | null {
   };
 }
 
+function eventsInWindow(
+  events: StoredEvent[],
+  event: StoredEvent,
+  windowMs: number,
+  eventType: StoredEvent["eventType"],
+): StoredEvent[] {
+  const eventTime = toTime(event.occurredAt);
+  const windowStart = eventTime - windowMs;
+  return events
+    .filter((candidate) => {
+      if (candidate.eventType !== eventType) return false;
+      const time = toTime(candidate.occurredAt);
+      return time >= windowStart && time <= eventTime;
+    })
+    .sort((a, b) => toTime(a.occurredAt) - toTime(b.occurredAt));
+}
+
+function distinctValues(
+  events: StoredEvent[],
+  key: "actor" | "ip",
+): string[] {
+  return [...new Set(events.map((item) => item[key]).filter((value): value is string => Boolean(value)))];
+}
+
+function detectLoginFailureBurst(
+  events: StoredEvent[],
+  event: StoredEvent,
+): DetectionCandidate | null {
+  if (event.eventType !== "login_failed") return null;
+
+  const recent = eventsInWindow(events, event, FIFTEEN_MINUTES_MS, "login_failed");
+
+  if (event.ip) {
+    const fromIp = recent.filter((item) => item.ip === event.ip);
+    const actors = distinctValues(fromIp, "actor");
+    const first = fromIp[0];
+    if (!first) return null;
+
+    if (actors.length >= 5) {
+      return {
+        dedupeKey: `login_failure_burst:password_spray:${event.ip}:${first.id}`,
+        title: "Possible password-spraying attack",
+        summary: `${fromIp.length} failed sign-ins targeted ${actors.length} different accounts from ${event.ip} within 15 minutes.`,
+        riskLevel: "high",
+        confidence: Math.min(0.95, 0.88 + actors.length * 0.01),
+        rule: "login_failure_burst",
+        evidence: [
+          `${fromIp.length} failed logins from ${event.ip} within 15 minutes.`,
+          `${actors.length} distinct accounts were targeted.`,
+          "The pattern is consistent with password spraying or credential stuffing.",
+        ],
+        eventIds: fromIp.map((item) => item.id),
+        metadata: {
+          ruleKind: "password_spray",
+          ip: event.ip,
+          failedCount: fromIp.length,
+          distinctActors: actors.length,
+        },
+      };
+    }
+
+    if (fromIp.length >= 8) {
+      return {
+        dedupeKey: `login_failure_burst:brute_force:${event.ip}:${first.id}`,
+        title: "Repeated failed logins suggest brute force",
+        summary: `${fromIp.length} failed sign-ins from ${event.ip} within 15 minutes indicate a likely brute-force attempt.`,
+        riskLevel: "high",
+        confidence: Math.min(0.94, 0.82 + fromIp.length * 0.01),
+        rule: "login_failure_burst",
+        evidence: [
+          `${fromIp.length} failed logins from ${event.ip} within 15 minutes.`,
+          `Targeted account: ${event.actor ?? actors[0] ?? "unknown"}.`,
+          "No successful sign-in or download is required for this alert.",
+        ],
+        eventIds: fromIp.map((item) => item.id),
+        metadata: {
+          ruleKind: "brute_force",
+          ip: event.ip,
+          actor: event.actor ?? actors[0] ?? null,
+          failedCount: fromIp.length,
+          distinctActors: actors.length,
+        },
+      };
+    }
+  }
+
+  if (event.actor) {
+    const againstActor = recent.filter((item) => item.actor === event.actor);
+    const ips = distinctValues(againstActor, "ip");
+    const first = againstActor[0];
+    if (againstActor.length >= 8 && ips.length >= 5 && first) {
+      return {
+        dedupeKey: `login_failure_burst:distributed:${event.actor}:${first.id}`,
+        title: "Distributed password guessing against one account",
+        summary: `${againstActor.length} failed sign-ins for ${event.actor} came from ${ips.length} different IP addresses within 15 minutes.`,
+        riskLevel: "high",
+        confidence: 0.89,
+        rule: "login_failure_burst",
+        evidence: [
+          `${againstActor.length} failed logins for ${event.actor} within 15 minutes.`,
+          `Failures came from ${ips.length} distinct IP addresses.`,
+          "The distributed pattern suggests coordinated password guessing.",
+        ],
+        eventIds: againstActor.map((item) => item.id),
+        metadata: {
+          ruleKind: "distributed_guessing",
+          actor: event.actor,
+          ip: event.ip,
+          failedCount: againstActor.length,
+          distinctIps: ips.length,
+        },
+      };
+    }
+  }
+
+  return null;
+}
+
+function detectSuspiciousSignIn(
+  events: StoredEvent[],
+  event: StoredEvent,
+): DetectionCandidate | null {
+  if (event.eventType !== "login_succeeded") return null;
+
+  const recent = eventsInWindow(events, event, FIFTEEN_MINUTES_MS, "login_failed");
+  const sameSource = recent.filter((item) => {
+    if (event.ip && item.ip === event.ip) return true;
+    return Boolean(event.actor && item.actor === event.actor);
+  });
+  if (sameSource.length < 8) return null;
+
+  const ip = event.ip ?? sameSource.find((item) => item.ip)?.ip ?? "an unknown source";
+  const actor = event.actor ?? sameSource.find((item) => item.actor)?.actor ?? "an account";
+  return {
+    dedupeKey: `suspicious_signin_after_failures:${ip}:${event.id}`,
+    title: "Suspicious sign-in after repeated failures",
+    summary: `${actor} signed in from ${ip} immediately after ${sameSource.length} failed logins, suggesting a possible account takeover.`,
+    riskLevel: "high",
+    confidence: Math.min(0.96, 0.88 + sameSource.length * 0.01),
+    rule: "suspicious_signin_after_failures",
+    evidence: [
+      `${sameSource.length} failed logins from ${ip} or against ${actor} within 15 minutes.`,
+      `Successful sign-in for ${actor} from ${ip} at ${formatTime(event.occurredAt)}.`,
+      "The alert fires even before a file download is observed.",
+    ],
+    eventIds: [...sameSource.map((item) => item.id), event.id],
+    metadata: { ip, actor, failedCount: sameSource.length },
+  };
+}
+
+function detectDownloadSpike(
+  events: StoredEvent[],
+  event: StoredEvent,
+): DetectionCandidate | null {
+  if (event.eventType !== "file_download") return null;
+
+  const recent = eventsInWindow(events, event, TEN_MINUTES_MS, "file_download");
+  const sameActor = event.actor
+    ? recent.filter((item) => item.actor === event.actor)
+    : [];
+  const sameIp = event.ip ? recent.filter((item) => item.ip === event.ip) : [];
+  const group = sameActor.length >= 4 ? sameActor : sameIp.length >= 4 ? sameIp : null;
+  const first = group?.[0];
+  if (!group || !first) return null;
+
+  const files = [...new Set(group.map((item) => item.target).filter((value): value is string => Boolean(value)))];
+  const actor = event.actor ?? group.find((item) => item.actor)?.actor ?? null;
+  const ip = event.ip ?? group.find((item) => item.ip)?.ip ?? null;
+  const subject = actor ?? ip ?? "one source";
+  return {
+    dedupeKey: `download_export_spike:${actor ?? ip}:${first.id}`,
+    title: "Possible data exfiltration or export spike",
+    summary: `${group.length} file downloads were recorded by ${subject} within 10 minutes.`,
+    riskLevel: "high",
+    confidence: Math.min(0.93, 0.84 + group.length * 0.015),
+    rule: "download_export_spike",
+    evidence: [
+      `${group.length} downloads by ${subject} within 10 minutes.`,
+      files.length > 0 ? `Files included: ${files.slice(0, 5).join(", ")}.` : "Multiple sensitive downloads were recorded.",
+      "A short burst of exports can indicate data exfiltration.",
+    ],
+    eventIds: group.map((item) => item.id),
+    metadata: { actor, ip, downloadCount: group.length, files },
+  };
+}
+
+const ADMIN_CHANGE_PATTERNS: Array<{ label: string; pattern: RegExp }> = [
+  {
+    label: "privileged role granted",
+    pattern: /\b(?:grant(?:ed|s)?|assign(?:ed|s)?|add(?:ed|s)?|promot(?:ed|es)?|elevat(?:ed|es)?)\b[^.\n]{0,60}\b(?:admin(?:istrator)?|owner|superuser|root|privileged)\b/i,
+  },
+  {
+    label: "role changed to privileged",
+    pattern: /\brole\b[^.\n]{0,30}\b(?:changed|updated|set|assigned)\b[^.\n]{0,30}\b(?:admin(?:istrator)?|owner|superuser|root)\b/i,
+  },
+  {
+    label: "security control disabled",
+    pattern: /\b(?:mfa|multi[- ]factor|audit(?:ing)? logs?|logging|security (?:control|policy|setting)s?)\b[^.\n]{0,30}\b(?:disabled|turned off|deleted|bypassed)\b/i,
+  },
+];
+
+function detectDangerousAdminChange(event: StoredEvent): DetectionCandidate | null {
+  if (event.eventType !== "log_note" && event.eventType !== "firewall_event") return null;
+  const text = [event.message, event.target].filter(Boolean).join(" ");
+  if (!text) return null;
+  const matches = ADMIN_CHANGE_PATTERNS.filter(({ pattern }) => pattern.test(text));
+  if (matches.length === 0) return null;
+
+  return {
+    dedupeKey: `dangerous_admin_change:${event.id}`,
+    title: "Suspicious privileged access change",
+    summary: "A log entry shows a privileged role or security control being changed.",
+    riskLevel: "high",
+    confidence: 0.9,
+    rule: "dangerous_admin_change",
+    evidence: [
+      ...matches.map(({ label }) => `Matched admin-change signal: ${label}.`),
+      `Actor: ${event.actor ?? "unknown"}; source: ${event.source}.`,
+      "Privilege changes should be reviewed before an attacker can persist.",
+    ],
+    eventIds: [event.id],
+    metadata: {
+      actor: event.actor,
+      ip: event.ip,
+      matchedPatterns: matches.map((item) => item.label),
+    },
+  };
+}
+
+const WEB_ATTACK_PATTERNS: Array<{ category: string; label: string; pattern: RegExp }> = [
+  {
+    category: "sql_injection",
+    label: "SQL injection payload",
+    pattern: /(?:\bunion\b[\s\S]{0,30}\bselect\b|\bor\b\s+['"]?\d+['"]?\s*=\s*['"]?\d+|['"]\s*or\s*['"]?\w+['"]?\s*=\s*['"]?\w+|;\s*drop\s+table\b|\bsleep\s*\(\s*\d+\s*\))/i,
+  },
+  {
+    category: "xss",
+    label: "cross-site scripting payload",
+    pattern: /(?:<\s*script\b|javascript\s*:|on(?:error|load|click)\s*=|<\s*iframe\b)/i,
+  },
+  {
+    category: "path_traversal",
+    label: "directory traversal payload",
+    pattern: /(?:\.\.\/|\.\.\\|%2e%2e(?:%2f|%5c|\/|\\)|\/etc\/passwd|win\.ini\b)/i,
+  },
+];
+
+function detectWebAttack(event: StoredEvent): DetectionCandidate | null {
+  if (event.eventType !== "firewall_event" && event.eventType !== "log_note") return null;
+  const text = [event.message, event.url, event.target].filter(Boolean).join(" ");
+  if (!text) return null;
+  const match = WEB_ATTACK_PATTERNS.find(({ pattern }) => pattern.test(text));
+  if (!match) return null;
+
+  const titles: Record<string, string> = {
+    sql_injection: "SQL injection attempt detected",
+    xss: "Cross-site scripting attempt detected",
+    path_traversal: "Directory traversal attempt detected",
+  };
+  return {
+    dedupeKey: `web_attack_signature:${match.category}:${event.id}`,
+    title: titles[match.category] ?? "Web attack attempt detected",
+    summary: `Watchr found a high-confidence ${match.label} in request evidence from ${event.ip ?? "an unknown source"}.`,
+    riskLevel: "high",
+    confidence: 0.92,
+    rule: "web_attack_signature",
+    evidence: [
+      `Matched ${match.label}.`,
+      `Source IP: ${event.ip ?? "unknown"}; actor: ${event.actor ?? "unknown"}.`,
+      `Evidence came from ${event.source}.`,
+    ],
+    eventIds: [event.id],
+    metadata: { category: match.category, ip: event.ip, actor: event.actor },
+  };
+}
+
+function detectRequestAbuseBurst(
+  events: StoredEvent[],
+  event: StoredEvent,
+): DetectionCandidate | null {
+  if (event.eventType !== "firewall_event" || !event.ip) return null;
+  const recent = eventsInWindow(events, event, FIVE_MINUTES_MS, "firewall_event").filter(
+    (item) => item.ip === event.ip,
+  );
+  const first = recent[0];
+  if (recent.length < 10 || !first) return null;
+
+  return {
+    dedupeKey: `request_abuse_burst:${event.ip}:${first.id}`,
+    title: "Possible API abuse, scanning, or denial-of-service burst",
+    summary: `${recent.length} blocked or rate-limited requests came from ${event.ip} within five minutes.`,
+    riskLevel: "high",
+    confidence: Math.min(0.94, 0.84 + recent.length * 0.005),
+    rule: "request_abuse_burst",
+    evidence: [
+      `${recent.length} firewall, WAF, or rate-limit events from ${event.ip} within five minutes.`,
+      "The request burst can indicate API abuse, automated scanning, or a denial-of-service attempt.",
+      "Only block actions that pass the Action Guard are delivered.",
+    ],
+    eventIds: recent.map((item) => item.id),
+    metadata: { ip: event.ip, requestCount: recent.length, windowMinutes: 5 },
+  };
+}
+
 export function detectThreats(
   allEvents: StoredEvent[],
   event: StoredEvent,
@@ -324,6 +630,24 @@ export function detectThreats(
 
   const injection = detectPromptInjection(event);
   if (injection) candidates.push(injection);
+
+  const loginBurst = detectLoginFailureBurst(allEvents, event);
+  if (loginBurst) candidates.push(loginBurst);
+
+  const suspiciousSignIn = detectSuspiciousSignIn(allEvents, event);
+  if (suspiciousSignIn) candidates.push(suspiciousSignIn);
+
+  const downloadSpike = detectDownloadSpike(allEvents, event);
+  if (downloadSpike) candidates.push(downloadSpike);
+
+  const adminChange = detectDangerousAdminChange(event);
+  if (adminChange) candidates.push(adminChange);
+
+  const webAttack = detectWebAttack(event);
+  if (webAttack) candidates.push(webAttack);
+
+  const requestBurst = detectRequestAbuseBurst(allEvents, event);
+  if (requestBurst) candidates.push(requestBurst);
 
   return candidates;
 }

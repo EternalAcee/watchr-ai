@@ -1,5 +1,7 @@
 # Watchr AI
 
+<img src="public/watchr-icon.png" alt="Watchr AI wing logo" width="96" />
+
 **Watchr AI is an open-source, real-time security agent for companies and IT admins.** It watches real company security events, explains risk in plain English, pauses risky actions for an admin to allow or stop, and records everything.
 
 **Live app:** https://watchr-ai.vercel.app
@@ -16,7 +18,10 @@
 - **Supabase & Firebase adapters first**: ready examples in `examples/supabase` and `examples/firebase`; Node/Next example in `examples/node-backend`
 - **Advanced log-file connector** (`public/watchr-connector.mjs`) remains available for servers that only expose log files
 - **Nexus agent adapter** with deterministic rules fallback (no Gemini key needed)
-- **Interim privacy and terms pages** at `/privacy` and `/terms` for OAuth branding; these are temporary hackathon documents and should be replaced with reviewed policies before commercial launch
+- **Expanded deterministic detections**: brute force, password spraying/credential-stuffing bursts, suspicious sign-in after failures, export/download spikes, dangerous privileged-access changes, SQL injection/XSS/path traversal payloads, and blocked-request/API-abuse bursts
+- **Incident operations**: searchable/filterable events and incidents, searchable audit trail, and CSV export for events, incidents, and audit records
+- **Watchr wing logo** in lime/dark brand colors across the landing page, authentication, onboarding, control room, favicon, and Apple icon
+- **Privacy and terms pages** at `/privacy` and `/terms` for OAuth branding; review them before commercial launch
 - **Action Guard**: auto-allows low-risk reversible actions, pauses high-risk actions, denies trusted targets, and records admin overrides
 - **Settings**: company profile, industry, timezone, default response mode, personal profile, password change, team members with roles/access, and teammate temporary-password invites
 - **Safe List**: never-block IPs, domains, and accounts

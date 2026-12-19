@@ -11,9 +11,9 @@ import {
   Code2,
   Download,
   Loader2,
-  Radar,
   ShieldCheck,
 } from "lucide-react";
+import { WatchrMark } from "@/components/watchr-logo";
 import { WatchrAutomaticConnect } from "@/components/watchr-automatic-connect";
 import { WatchrConnectMethod } from "@/components/watchr-connect-method";
 import type { ConnectMethod } from "@/lib/watchr/connect-flow";
@@ -207,7 +207,7 @@ export function OnboardingWizard({
         <header className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
           <div className="flex items-center gap-3">
             <span className="grid size-10 place-items-center rounded-xl border border-[#9ff06b]/25 bg-[#9ff06b]/10 text-[#b8ff88]">
-              <Radar className="size-5" aria-hidden />
+              <WatchrMark height={18} />
             </span>
             <div>
               <p className="text-sm font-semibold text-white">Watchr AI setup</p>

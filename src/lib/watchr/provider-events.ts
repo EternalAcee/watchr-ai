@@ -72,13 +72,23 @@ function eventTypeFor(
   ) {
     return "file_download";
   }
-  if (/blocked|rate[_\s-]?limit|too\s+many\s+requests|waf|firewall|attack|denied|forbidden/i.test(lower) || status === 429) {
+  if (
+    /blocked|rate[_\s-]?limit|too\s+many\s+requests|waf|firewall|attack|denied|forbidden|sql[\s_-]*injection|sqli|cross[-_\s]?site\s+scripting|xss|path\s+traversal|directory\s+traversal|malicious\s+payload|scanner/i.test(
+      lower,
+    ) ||
+    status === 429
+  ) {
     return "firewall_event";
   }
   if (/clicked|link|redirect/i.test(lower) && /https?:\/\//i.test(text)) {
     return "link_clicked";
   }
-  if (authSource || /error|warning|critical|fatal/i.test(lower)) {
+  if (
+    authSource ||
+    /error|warning|critical|fatal|privilege|permission|role\s+(?:granted|changed|updated|assigned)|granted\s+[^.\n]{0,30}(?:admin|owner|role)|mfa\s+disabled|audit\s+log[^.\n]{0,20}(?:disabled|deleted)|suspicious\s+upload|malware|ransomware/i.test(
+      lower,
+    )
+  ) {
     return "log_note";
   }
   return null;
