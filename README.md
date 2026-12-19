@@ -1,6 +1,6 @@
 # Watchr AI
 
-<img src="public/watchr-icon.png" alt="Watchr AI wing logo" width="96" />
+<img src="public/watchr-icon.png" alt="Watchr AI logo" width="96" />
 
 **Watchr AI is an open-source, real-time security agent for companies and IT admins.** It watches real company security events, explains risk in plain English, pauses risky actions for an admin to allow or stop, and records everything.
 
@@ -20,7 +20,7 @@
 - **Nexus agent adapter** with deterministic rules fallback (no Gemini key needed)
 - **Expanded deterministic detections**: brute force, password spraying/credential-stuffing bursts, suspicious sign-in after failures, export/download spikes, dangerous privileged-access changes, SQL injection/XSS/path traversal payloads, and blocked-request/API-abuse bursts
 - **Incident operations**: searchable/filterable events and incidents, searchable audit trail, and CSV export for events, incidents, and audit records
-- **Watchr wing logo** in lime/dark brand colors across the landing page, authentication, onboarding, control room, favicon, and Apple icon
+- **Watchr logo** in lime/dark brand colors with a transparent background across the landing page, authentication, onboarding, control room, favicon, and Apple icon
 - **Privacy and terms pages** at `/privacy` and `/terms` for OAuth branding; review them before commercial launch
 - **Action Guard**: auto-allows low-risk reversible actions, pauses high-risk actions, denies trusted targets, and records admin overrides
 - **Settings**: company profile, industry, timezone, default response mode, personal profile, password change, team members with roles/access, and teammate temporary-password invites

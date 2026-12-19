@@ -42,7 +42,7 @@ Last updated: December 18, 2026.
 - [x] Expanded deterministic detections implemented with unit tests: brute force without download, password spraying/credential-stuffing burst, suspicious sign-in after failures, download/export spike, dangerous privileged-access change, SQL injection/XSS/path traversal, and request-abuse burst.
 - [x] Demo Lab scenarios added for password spraying, SQL injection, and suspicious admin change; provider-log normalization keeps web-attack and privileged-change evidence.
 - [x] CSV export added for Live Events, Incidents, and Audit Trail; incident search/risk filter and audit search added.
-- [x] Supplied wing mark recolored to Watchr lime/dark brand colors and integrated across landing, auth, onboarding, control room, favicon, Apple icon, and README.
+- [x] Supplied mark redesigned with a transparent background in Watchr lime/dark brand colors and integrated across landing, auth, onboarding, control room, favicon, Apple icon, and README. The stale Next.js favicon was replaced with the Watchr mark.
 - [x] MIT License and open-source repository setup.
 - [x] Public privacy and terms pages added for OAuth branding; review them before commercial launch.
 - [x] Mobile layout fixed and verified at 390px with no page-level horizontal overflow.
