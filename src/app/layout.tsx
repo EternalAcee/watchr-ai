@@ -6,6 +6,9 @@ export const metadata: Metadata = {
   title: "Watchr AI — Real-time security agent for IT admins",
   description:
     "Watchr AI watches real security events, explains risk in plain English, pauses only risky actions for an admin decision, and logs every step.",
+  verification: {
+    google: "pYcwL6SUCE9B3yv1FOkDAjjl61KjGXcQlgjjaslFkx8",
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
