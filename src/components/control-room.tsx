@@ -616,6 +616,7 @@ function ConnectorCard({ connector, onUpdate, onDelete, canManage }: { connector
           <button type="button" onClick={() => void onDelete(connector.id)} className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs text-red-200/50 hover:text-red-200"><Trash2 className="size-3.5" aria-hidden />Remove</button>
         </div>
       ) : null}
+      {canManage ? <p className="mt-2 text-[10px] leading-4 text-white/28">Protect lets approved actions run through this connector. Monitor only records them. Edit watch list changes which events are watched.</p> : null}
       {editing && canManage ? <div className="mt-3 rounded-xl border border-white/8 bg-black/15 p-3"><WatchSelector value={prefs} onChange={setPrefs} /><button type="button" onClick={() => void onUpdate(connector.id, { watchPreferences: prefs }).then(() => setEditing(false))} className="mt-3 inline-flex h-8 items-center rounded-lg bg-[#9ff06b] px-3 text-xs font-semibold text-[#07100d]">Save watch list</button></div> : null}
     </article>
   );
