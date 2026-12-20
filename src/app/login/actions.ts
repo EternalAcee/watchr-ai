@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { getAppOrigin } from "@/lib/watchr/app-url";
 import { ensureUserWorkspace } from "@/lib/watchr/workspace";
 
 const loginSchema = z.object({
@@ -71,6 +72,27 @@ export async function signOutAction(): Promise<void> {
     await supabase.auth.signOut();
   }
   redirect("/login");
+}
+
+export async function signInWithGoogleAction(): Promise<void> {
+  const supabase = await getSupabaseServerClient();
+  if (!supabase) {
+    redirect(`/login?error=${encodeURIComponent("Google sign-in needs Supabase configuration.")}`);
+  }
+  const origin = await getAppOrigin();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: `${origin}/auth/callback`,
+      queryParams: { access_type: "offline", prompt: "select_account" },
+    },
+  });
+  if (error || !data.url) {
+    redirect(
+      `/login?error=${encodeURIComponent(error?.message ?? "Could not start Google sign-in.")}`,
+    );
+  }
+  redirect(data.url);
 }
 
 export async function switchAccountAction(): Promise<void> {

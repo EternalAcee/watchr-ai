@@ -85,6 +85,7 @@ export interface WatchrRepository {
   readonly orgId: string;
   getOrganization(): Promise<Organization>;
   updateOrganization(patch: OrganizationPatch): Promise<Organization>;
+  deleteOrganization(): Promise<void>;
   listMembers(): Promise<OrganizationMember[]>;
   addMember(input: CreateMemberInput): Promise<OrganizationMember>;
   updateMember(userId: string, patch: MemberPatch): Promise<OrganizationMember>;

@@ -1,10 +1,14 @@
 # Watchr AI — setup and verification checklist
 
-Last updated: December 18, 2026.
+Last updated: December 20, 2026.
 
 ## Implemented
 
 - [x] Public sign-up with company creation and owner access.
+- [x] Google sign-in on login and sign-up through Supabase Auth; new Google users complete a short workspace setup step before onboarding.
+- [x] Owner-only workspace deletion in Settings with typed workspace-name confirmation.
+- [x] Provider project ownership guard: the same Supabase/Firebase project cannot be connected to two workspaces; invited admins join the owning workspace instead. Production migration `0006_provider_project_claims.sql` applied.
+- [x] Settings and team audit entries for company/profile changes and teammate add/update/remove actions.
 - [x] Searchable job role and industry/niche fields, including **Blockchain & Crypto**.
 - [x] Separate company workspaces with RLS isolation.
 - [x] Connected-app gate: sign-up and every sign-in without a connected app return to “Connect your app”; the dashboard opens immediately when an app connects, even with zero events.

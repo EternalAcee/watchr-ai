@@ -1,16 +1,34 @@
 "use client";
 
 import { useActionState } from "react";
-import { ArrowRight, LockKeyhole, Mail } from "lucide-react";
-import { signInAction, type LoginState } from "./actions";
+import { ArrowRight, LockKeyhole, LogIn, Mail } from "lucide-react";
+import { signInAction, signInWithGoogleAction, type LoginState } from "./actions";
 
 const initialState: LoginState = { error: "" };
 
-export function LoginForm() {
-  const [state, formAction, pending] = useActionState(signInAction, initialState);
+export function LoginForm({ initialError = "" }: { initialError?: string }) {
+  const [state, formAction, pending] = useActionState(signInAction, {
+    ...initialState,
+    error: initialError,
+  });
 
   return (
-    <form action={formAction} className="space-y-5">
+    <>
+      <form action={signInWithGoogleAction}>
+        <button
+          type="submit"
+          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-4 text-sm font-semibold text-white/80 transition hover:bg-white/[0.08] hover:text-white"
+        >
+          <LogIn className="size-4 text-[#9ff06b]" aria-hidden />
+          Continue with Google
+        </button>
+      </form>
+      <div className="my-5 flex items-center gap-3 text-[10px] uppercase tracking-[0.18em] text-white/25">
+        <span className="h-px flex-1 bg-white/8" />
+        or use email
+        <span className="h-px flex-1 bg-white/8" />
+      </div>
+      <form action={formAction} className="space-y-5">
       <div className="space-y-2">
         <label
           htmlFor="email"
@@ -66,6 +84,7 @@ export function LoginForm() {
         {pending ? "Checking credentials…" : "Enter control room"}
         <ArrowRight className="size-4" aria-hidden />
       </button>
-    </form>
+      </form>
+    </>
   );
 }

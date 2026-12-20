@@ -315,6 +315,14 @@ export class SupabaseWatchrRepository implements WatchrRepository {
     return rowToOrganization(data);
   }
 
+  async deleteOrganization(): Promise<void> {
+    const { error } = await this.client
+      .from("organizations")
+      .delete()
+      .eq("id", this.orgId);
+    if (error) throw new Error(`Could not delete workspace: ${error.message}`);
+  }
+
   async listMembers(): Promise<OrganizationMember[]> {
     const { data, error } = await this.client
       .from("organization_members")

@@ -96,6 +96,16 @@ export class MemoryWatchrRepository implements WatchrRepository {
     return { ...this.organization };
   }
 
+  async deleteOrganization(): Promise<void> {
+    this.members = [];
+    this.connectors = [];
+    this.trustedTargets = [];
+    this.events = [];
+    this.incidents = [];
+    this.actions = [];
+    this.auditLogs = [];
+  }
+
   async listMembers(): Promise<OrganizationMember[]> {
     return [...this.members];
   }

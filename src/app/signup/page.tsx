@@ -72,7 +72,7 @@ export default async function SignupPage() {
           </Link>
           <div className="inline-flex items-center gap-2 rounded-full border border-[#9ff06b]/20 bg-[#9ff06b]/8 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#b8ff88]">
             <WatchrMark height={12} />
-            Create your company workspace
+            Watchr AI · create your workspace
           </div>
           <h1 className="max-w-lg text-4xl font-semibold tracking-[-0.045em] text-balance sm:text-5xl">
             Your company&apos;s own security control room.
@@ -101,7 +101,7 @@ export default async function SignupPage() {
               Public sign-up
             </p>
             <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em]">
-              Create your account
+              Create your Watchr AI account
             </h2>
           </div>
           <SignupForm />

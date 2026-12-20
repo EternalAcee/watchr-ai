@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { hasConnectedApp } from "../connection-state";
+import { duplicateProjectMessage } from "../provider-connections";
 import { providerLogToEvent } from "../provider-events";
 import { supabaseProvider } from "../providers/supabase";
 import { decryptToken, encryptToken } from "../token-crypto";
@@ -36,6 +37,13 @@ describe("connected-app gate", () => {
     expect(hasConnectedApp({ connectors: [connector()] })).toBe(false);
     expect(hasConnectedApp({ connectors: [connector({ pairedAt: new Date().toISOString() })] })).toBe(true);
     expect(hasConnectedApp({ connectors: [connector({ status: "connected" })] })).toBe(true);
+  });
+});
+
+describe("provider project ownership", () => {
+  it("blocks a second workspace and points it to an admin invite", () => {
+    expect(duplicateProjectMessage("org-a", "org-b")).toContain("invite you as an admin");
+    expect(duplicateProjectMessage("org-a", "org-a")).toContain("already connected in your workspace");
   });
 });
 

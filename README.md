@@ -9,6 +9,7 @@
 ## What works
 
 - **Public sign-up** with searchable company role and industry/niche (including Blockchain & Crypto)
+- **Google sign-in** on login and sign-up through Supabase Auth; new Google users finish a short workspace setup step
 - **Separate company workspace** for every new user, with Row Level Security so companies cannot see each other's data
 - **Beginner onboarding**: sign-up and every later sign-in go to **Connect your app** until an app is connected. **Connect automatically** asks where the app lives—Supabase, Firebase, website hosting, or own computer/server—or offers an “I’m not sure” helper. The dashboard opens immediately when the app connects, even before the first event arrives.
 - **Separate control-room sections**: Overview, Live Events, Incidents, Approvals, Audit Trail, Connectors, Safe List, Settings, and a separate Demo Lab sandbox
@@ -24,6 +25,9 @@
 - **Privacy and terms pages** at `/privacy` and `/terms` for OAuth branding; review them before commercial launch
 - **Action Guard**: auto-allows low-risk reversible actions, pauses high-risk actions, denies trusted targets, and records admin overrides
 - **Settings**: company profile, industry, timezone, default response mode, personal profile, password change, team members with roles/access, and teammate temporary-password invites
+- **Workspace deletion**: owner-only Danger Zone inside Settings with typed workspace-name confirmation
+- **Project ownership guard**: a Supabase or Firebase project can belong to one workspace; other accounts are told to request an admin invite instead of connecting the same project again
+- **Settings and team audit entries**: company/profile updates and teammate add/update/remove actions are written to the Audit Trail
 - **Safe List**: never-block IPs, domains, and accounts
 
 ## Stack
@@ -62,6 +66,7 @@ Apply in order with `supabase db push --remote --yes` or the Supabase SQL editor
 3. `supabase/migrations/0003_connector_status.sql`
 4. `supabase/migrations/0004_allow_duplicate_connector_names.sql`
 5. `supabase/migrations/0005_provider_connections.sql`
+6. `supabase/migrations/0006_provider_project_claims.sql`
 
 ## Connect an app with Watchr Connect
 

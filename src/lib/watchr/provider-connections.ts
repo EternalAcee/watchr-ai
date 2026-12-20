@@ -35,6 +35,12 @@ export interface ProviderConnectionRow {
   updated_at: string;
 }
 
+export function duplicateProjectMessage(existingOrgId: string, orgId: string): string {
+  return existingOrgId === orgId
+    ? "This project is already connected in your workspace."
+    : "This project is already connected to another Watchr workspace. Ask the workspace owner to invite you as an admin.";
+}
+
 function admin() {
   if (!isSupabaseConfigured()) {
     throw new Error("Provider connections require the hosted Supabase app.");
@@ -173,6 +179,18 @@ export async function connectProviderProject(input: {
   const project = projects.find((item) => item.id === input.projectId);
   if (!project) throw new Error("That project is not available for this sign-in.");
 
+  const { data: existingClaim, error: claimError } = await client
+    .from("provider_connections")
+    .select("org_id,connector_id")
+    .eq("provider", row.provider)
+    .eq("project_id", project.id)
+    .eq("status", "connected")
+    .neq("connector_id", input.connectorId)
+    .limit(1)
+    .maybeSingle<{ org_id: string; connector_id: string }>();
+  if (claimError) throw new Error(`Could not check project ownership: ${claimError.message}`);
+  if (existingClaim) throw new Error(duplicateProjectMessage(existingClaim.org_id, input.orgId));
+
   const now = new Date().toISOString();
   const { error } = await client
     .from("provider_connections")
@@ -188,7 +206,14 @@ export async function connectProviderProject(input: {
     })
     .eq("id", row.id)
     .eq("org_id", input.orgId);
-  if (error) throw new Error(`Could not connect project: ${error.message}`);
+  if (error) {
+    if (error.code === "23505") {
+      throw new Error(
+        "This project is already connected to another Watchr workspace. Ask the workspace owner to invite you as an admin.",
+      );
+    }
+    throw new Error(`Could not connect project: ${error.message}`);
+  }
 
   const service = getWatchrService(input.orgId);
   const state = await service.getState();

@@ -175,4 +175,18 @@ describe("Watchr end-to-end service", () => {
     expect((await service.getState()).incidents).toHaveLength(1);
     expect((await otherService.getState()).incidents).toHaveLength(0);
   });
+
+  it("records settings and team audit entries", async () => {
+    await service.recordAudit({
+      actor: "owner@example.test",
+      eventType: "team.member_added",
+      message: "Added teammate@example.test as admin.",
+      metadata: { accessLevel: "admin" },
+    });
+    const state = await service.getState();
+    expect(state.auditLogs[0]).toMatchObject({
+      actor: "owner@example.test",
+      eventType: "team.member_added",
+    });
+  });
 });

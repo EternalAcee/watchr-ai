@@ -18,7 +18,19 @@ export async function PATCH(request: NextRequest) {
     if (!parsed.success) {
       return NextResponse.json({ error: "Check the company settings." }, { status: 400 });
     }
-    const org = await getWatchrService(session.orgId).updateOrganization(parsed.data);
+    const service = getWatchrService(session.orgId);
+    const org = await service.updateOrganization(parsed.data);
+    const fields = Object.keys(parsed.data).filter(
+      (key) => parsed.data[key as keyof typeof parsed.data] !== undefined,
+    );
+    if (fields.length) {
+      await service.recordAudit({
+        actor: session.email,
+        eventType: "settings.company_updated",
+        message: `Company settings updated: ${fields.join(", ")}.`,
+        metadata: { fields, changes: parsed.data },
+      });
+    }
     return NextResponse.json({ ok: true, org });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";

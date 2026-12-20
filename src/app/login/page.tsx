@@ -8,9 +8,16 @@ import { LoginForm } from "./login-form";
 
 export const instant = false;
 
-export default async function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await connection();
   if (isDemoMode()) redirect("/admin");
+  const params = await searchParams;
+  const rawError = params.error;
+  const initialError = Array.isArray(rawError) ? rawError[0] : rawError;
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#050a08] text-[#e8f0ec]">
@@ -66,7 +73,7 @@ export default async function LoginPage() {
               Use the admin account created in your Supabase project.
             </p>
           </div>
-          <LoginForm />
+          <LoginForm initialError={initialError ?? ""} />
           <p className="mt-5 text-center text-sm text-white/40">
             New to Watchr?{" "}
             <Link href="/signup" className="text-[#b8ff88] hover:underline">

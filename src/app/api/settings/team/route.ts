@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { requireOrgManager } from "@/lib/watchr/auth";
+import { getWatchrService } from "@/lib/watchr/store";
 import { addTeammate } from "@/lib/watchr/workspace";
 import { jobRoleOptions } from "@/lib/watchr/types";
 
@@ -21,6 +22,17 @@ export async function POST(request: NextRequest) {
     const result = await addTeammate({
       orgId: session.orgId,
       ...parsed.data,
+    });
+    await getWatchrService(session.orgId).recordAudit({
+      actor: session.email,
+      eventType: "team.member_added",
+      message: `Added ${parsed.data.email} as ${parsed.data.accessLevel}.`,
+      metadata: {
+        userId: result.userId,
+        email: parsed.data.email,
+        accessLevel: parsed.data.accessLevel,
+        jobRole: parsed.data.jobRole,
+      },
     });
     return NextResponse.json({
       ok: true,

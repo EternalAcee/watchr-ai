@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, LogIn } from "lucide-react";
+import { signInWithGoogleAction } from "@/app/login/actions";
 import { industryOptions, jobRoleOptions } from "@/lib/watchr/types";
 import { signUpAction, type SignupState } from "./actions";
 
@@ -13,7 +14,22 @@ export function SignupForm() {
   const [state, formAction, pending] = useActionState(signUpAction, initialState);
 
   return (
-    <form action={formAction} className="space-y-4">
+    <>
+      <form action={signInWithGoogleAction}>
+        <button
+          type="submit"
+          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-4 text-sm font-semibold text-white/80 transition hover:bg-white/[0.08] hover:text-white"
+        >
+          <LogIn className="size-4 text-[#9ff06b]" aria-hidden />
+          Continue with Google
+        </button>
+      </form>
+      <div className="my-5 flex items-center gap-3 text-[10px] uppercase tracking-[0.18em] text-white/25">
+        <span className="h-px flex-1 bg-white/8" />
+        or sign up with email
+        <span className="h-px flex-1 bg-white/8" />
+      </div>
+      <form action={formAction} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <label htmlFor="fullName" className="text-xs font-medium text-white/65">
@@ -116,6 +132,7 @@ export function SignupForm() {
       <p className="text-center text-[11px] leading-5 text-white/30">
         By continuing, you agree to use Watchr responsibly. You can change these details in Settings.
       </p>
-    </form>
+      </form>
+    </>
   );
 }

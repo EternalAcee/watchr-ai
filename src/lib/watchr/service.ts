@@ -516,6 +516,26 @@ export class WatchrService {
     return this.repo.updateOrganization(patch);
   }
 
+  async deleteWorkspace(): Promise<void> {
+    await this.repo.deleteOrganization();
+  }
+
+  async recordAudit(input: {
+    actor: string;
+    eventType: string;
+    message: string;
+    metadata?: Record<string, unknown>;
+  }) {
+    return this.repo.insertAudit({
+      incidentId: null,
+      actionId: null,
+      actor: input.actor,
+      eventType: input.eventType,
+      message: input.message,
+      metadata: input.metadata ?? {},
+    });
+  }
+
   async updateMember(
     userId: string,
     patch: Parameters<WatchrRepository["updateMember"]>[1],

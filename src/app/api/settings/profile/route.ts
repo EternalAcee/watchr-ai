@@ -31,6 +31,19 @@ export async function PATCH(request: NextRequest) {
         jobRole: parsed.data.jobRole,
       });
     }
+    const fields = [
+      parsed.data.displayName ? "displayName" : null,
+      parsed.data.jobRole ? "jobRole" : null,
+      parsed.data.password ? "password" : null,
+    ].filter((field): field is string => Boolean(field));
+    if (session.orgId && fields.length) {
+      await getWatchrService(session.orgId).recordAudit({
+        actor: session.email,
+        eventType: "settings.profile_updated",
+        message: `Profile updated: ${fields.join(", ")}.`,
+        metadata: { fields },
+      });
+    }
     return NextResponse.json({ ok: true });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
