@@ -199,7 +199,7 @@ export type ActionProposal = z.infer<typeof actionProposalSchema>;
 export const agentAnalysisSchema = z.object({
   explanation: z.string().min(1).max(2000),
   confidence: z.number().min(0).max(1),
-  proposedActions: z.array(actionProposalSchema).max(4),
+  proposedActions: z.array(actionProposalSchema).max(4).default([]),
 });
 
 export type AgentAnalysisPayload = z.infer<typeof agentAnalysisSchema>;
@@ -355,6 +355,7 @@ export interface GuardDecision {
 
 export interface AgentAnalysis extends AgentAnalysisPayload {
   provider: "nexus" | "rules";
+  fallbackReason?: string;
 }
 
 export interface ConnectorContext {

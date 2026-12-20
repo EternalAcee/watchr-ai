@@ -363,6 +363,10 @@ function extractJsonObject(text: string): string {
   return cleaned.slice(start, end + 1);
 }
 
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 async function callFireworksNexus(
   candidate: DetectionCandidate,
   baseline: AgentAnalysis,
@@ -398,7 +402,7 @@ Return ONLY valid JSON with this exact shape:
       input: prompt,
       max_output_tokens: 700,
     }),
-    signal: AbortSignal.timeout(25_000),
+    signal: AbortSignal.timeout(15_000),
   });
   if (!response.ok) {
     throw new Error(`Nexus Auto returned ${response.status}`);
@@ -422,6 +426,23 @@ Return ONLY valid JSON with this exact shape:
   return mergeRuleActions({ ...parsed, provider: "nexus" }, baseline);
 }
 
+async function callFireworksNexusWithRetry(
+  candidate: DetectionCandidate,
+  baseline: AgentAnalysis,
+  apiKey: string,
+): Promise<AgentAnalysis> {
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      return await callFireworksNexus(candidate, baseline, apiKey);
+    } catch (error) {
+      lastError = error;
+      if (attempt < 3) await sleep(350 * attempt);
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error("Nexus Auto failed");
+}
+
 export interface WatchrAgent {
   analyze(
     candidate: DetectionCandidate,
@@ -437,10 +458,12 @@ export class DefaultWatchrAgent implements WatchrAgent {
     trustedTargets: TrustedTarget[],
   ): Promise<AgentAnalysis> {
     const baseline = buildRuleAnalysis(candidate, trustedTargets);
+    let fallbackReason: string | undefined;
     if (process.env.NEXUS_AGENT_URL) {
       try {
         return await callCustomNexus(candidate, baseline);
-      } catch {
+      } catch (error) {
+        fallbackReason = `custom_nexus_failed: ${error instanceof Error ? error.message : String(error)}`;
         // Fall through to Fireworks Nexus Auto or deterministic analysis.
       }
     }
@@ -449,11 +472,14 @@ export class DefaultWatchrAgent implements WatchrAgent {
       process.env.NEXUS_AGENT_TOKEN?.trim();
     if (fireworksKey) {
       try {
-        return await callFireworksNexus(candidate, baseline, fireworksKey);
-      } catch {
+        return await callFireworksNexusWithRetry(candidate, baseline, fireworksKey);
+      } catch (error) {
+        fallbackReason = `nexus_failed: ${error instanceof Error ? error.message : String(error)}`;
         // The demo must stay reliable even if the network call fails.
       }
+    } else if (!fallbackReason) {
+      fallbackReason = "nexus_not_configured";
     }
-    return baseline;
+    return { ...baseline, fallbackReason };
   }
 }

@@ -228,6 +228,7 @@ export class WatchrService {
           metadata: {
             provider: analysis.provider,
             confidence: analysis.confidence,
+            ...(analysis.fallbackReason ? { fallbackReason: analysis.fallbackReason } : {}),
           },
         });
 
