@@ -2,6 +2,8 @@
 
 Use the production app at **https://watchr-ai.vercel.app** and the local Node example backend. This gives a real connector, real events, Nexus Auto explanations, and a real Protect-mode delivery.
 
+Official video guidance: aim for **4 minutes**, recording stops at **5 minutes**, use your own voice, and never use an AI voiceover.
+
 ## Before recording
 
 1. Open production in a clean browser window at 100% zoom.

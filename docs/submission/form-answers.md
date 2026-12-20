@@ -8,7 +8,11 @@ Watchr AI
 
 ## Short project overview
 
-Watchr AI turns real security events into explainable incidents, uses Nexus Auto to explain risk and propose actions, and keeps admins in control.
+Watchr AI helps small IT teams without a security operations center turn noisy events into explainable incidents, with Nexus Auto explaining risk and admins controlling actions.
+
+## What did you build on?
+
+Next.js 16, React, TypeScript, Tailwind CSS, Supabase (Postgres, Auth, RLS), Vercel, and Fireworks Nexus Auto through the Responses API. Built with OpenAI Codex.
 
 ## Track
 
