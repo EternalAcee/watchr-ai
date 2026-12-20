@@ -76,7 +76,7 @@ Last updated: December 20, 2026.
 - Vercel project: `watchr-ai` in `eternalacee-3418` (Hobby)
 - Supabase project: `watchr-ai`, ref `coilfndaanniabzfsrzk`, region `eu-west-1`
 - Firebase / Google Cloud project: `Watchr AI`, project ID `watchr-ai`, project number `362099813849`
-- Migrations applied: `0001_init.sql`, `0002_multitenant_onboarding.sql`, `0003_connector_status.sql`, `0004_allow_duplicate_connector_names.sql`, `0005_provider_connections.sql`
+- Migrations applied: `0001_init.sql`, `0002_multitenant_onboarding.sql`, `0003_connector_status.sql`, `0004_allow_duplicate_connector_names.sql`, `0005_provider_connections.sql`, `0006_provider_project_claims.sql`
 
 ## Secrets
 
