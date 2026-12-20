@@ -1,5 +1,7 @@
 # Watchr AI — Demo Video Walkthrough
 
+Simple PDF version: [Watchr-AI-Demo-Video-Guide.pdf](Watchr-AI-Demo-Video-Guide.pdf)
+
 Official video guidance: **aim for 4 minutes**, recording stops at **5 minutes**, use your own voice, and never use an AI voiceover. Show production, not Demo Lab.
 
 ## Real app to use

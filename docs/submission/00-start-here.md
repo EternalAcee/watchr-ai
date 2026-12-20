@@ -15,6 +15,8 @@ The submission form is the Fireworks buildathon form in your participant dashboa
 4. [04-nexus-proof-screenshots.md](04-nexus-proof-screenshots.md) — what to capture for the two Nexus proof screenshots.
 5. [05-project-overview.md](05-project-overview.md) — long-form project overview and honest limitations for reference.
 
+Simple PDF version of the demo instructions: [Watchr-AI-Demo-Video-Guide.pdf](Watchr-AI-Demo-Video-Guide.pdf)
+
 ## Still missing before submit
 
 - [ ] Nexus Account ID
