@@ -10,7 +10,7 @@ Watchr AI
 
 ## Short project overview
 
-Watchr AI helps small IT teams without a security operations center turn noisy events into explainable incidents, with Nexus Auto explaining risk and admins controlling actions.
+With cyberattacks rising, Watchr AI helps small IT teams detect potential cyber attacks in noisy events, with Nexus Auto explaining risk and admins controlling high-risk actions.
 
 ## What did you build on?
 
