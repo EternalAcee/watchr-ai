@@ -27,7 +27,7 @@ Source: https://ultra-fast-buildathon.fireworks.ai/rules and `/rubrics` (recheck
 
 - [ ] Record a demo video with a human speaker showing a real log file or real app event producing a Watchr incident, Nexus explaining it, and the Guard/admin decision.
 - [ ] Take the two redacted Nexus proof screenshots: Analytics → Usage and Savings.
-- [ ] Finalize the short project overview (180-character limit) and limitations note for HackerSquad. Draft exists at `docs/submission/hackersquad-overview.md`.
+- [ ] Finalize the short project overview (180-character limit) and limitations note for the submission form. Copy is in `docs/submission/02-form-answers.md`; long-form overview is in `docs/submission/05-project-overview.md`.
 - [x] Confirm track and contributor: Indie, solo builder Eternal Anni.
 - [ ] Complete builder/social fields and Nexus Account ID in the private form.
 - [ ] Submit through HackerSquad before the deadline.

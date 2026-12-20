@@ -1,5 +1,7 @@
 # HackerSquad submission form answers
 
+Form: https://ultra-fast-buildathon.fireworks.ai/dashboard/submit#project
+
 Use these as copy-paste starting points. Check the form’s exact character limits before submitting.
 
 ## Project name
@@ -29,6 +31,20 @@ OpenAI Codex
 ## Nexus model option
 
 Nexus Auto (`model: auto`) through the Fireworks Responses API
+
+## Nexus Account ID
+
+[Paste your Nexus Account ID from Fireworks]
+
+## Nexus usage note
+
+I used Nexus Auto through the Fireworks Responses API as Watchr’s primary incident explanation layer. Watchr sends sanitized incident evidence to Nexus Auto, which returns a plain-English explanation and proposed next actions. Deterministic rules are only a fallback.
+
+## Social profiles
+
+- LinkedIn: [paste or mark unavailable]
+- X / Twitter: [paste or mark unavailable]
+- Discord: [paste or mark unavailable]
 
 ## Links
 

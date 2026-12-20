@@ -1,4 +1,4 @@
-# Watchr AI — HackerSquad Submission Overview
+# Watchr AI — Project Overview and Limitations
 
 ## Project
 
