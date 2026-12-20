@@ -49,7 +49,6 @@ export default async function OnboardingPage({
   return (
     <OnboardingWizard
       orgName={state.org.name}
-      industry={state.org.industry}
       defaultMode={state.org.defaultMode}
       baseUrl={baseUrl}
       configuredProviders={configuredProviders()}

@@ -70,21 +70,21 @@ export default async function SignupPage() {
             <ArrowLeft className="size-4" aria-hidden />
             Back to overview
           </Link>
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#9ff06b]/20 bg-[#9ff06b]/8 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#b8ff88]">
-            <WatchrMark height={12} />
-            Watchr AI · create your workspace
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#9ff06b]/20 bg-[#9ff06b]/8 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#b8ff88]">
+              <WatchrMark height={12} />
+              Watchr AI · create your workspace
+            </div>
           </div>
           <h1 className="max-w-lg text-4xl font-semibold tracking-[-0.045em] text-balance sm:text-5xl">
             Your company&apos;s own security control room.
           </h1>
           <p className="max-w-md text-base leading-7 text-white/50">
-            Sign up, tell Watchr about your company, then connect your app in a
-            few simple steps. Your workspace starts empty—only your events appear.
+            Create your workspace, then connect your first app in a few simple steps.
           </p>
           <div className="space-y-3 text-sm text-white/50">
             {[
-              "Separate workspace and data for every company.",
-              "Choose your role and industry so Watchr recommends what to watch.",
+              "A private workspace for your company.",
               "Start in safe Monitor mode; turn on Protect only when ready.",
             ].map((item) => (
               <p key={item} className="flex items-start gap-2.5">
@@ -98,7 +98,7 @@ export default async function SignupPage() {
         <section className="rounded-3xl border border-white/10 bg-[#0a1410]/92 p-6 shadow-[0_28px_80px_rgba(0,0,0,0.42)] sm:p-8">
           <div className="mb-6">
             <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#9ff06b]">
-              Public sign-up
+              Create account
             </p>
             <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em]">
               Create your Watchr AI account

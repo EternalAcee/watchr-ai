@@ -17,19 +17,19 @@ const steps = [
     number: "01",
     icon: Activity,
     title: "Watch real events",
-    body: "A local connector tails a real security log and sends each event to Watchr. The demo replay uses the exact same ingestion endpoint.",
+    body: "Watchr listens to the apps and servers you connect and turns their security events into one clear timeline.",
   },
   {
     number: "02",
     icon: ShieldCheck,
     title: "Explain the risk",
-    body: "Deterministic rules spot the attack pattern. The Nexus agent layer turns the evidence into a plain-English explanation and proposes next steps.",
+    body: "It connects the dots and explains what looks risky in plain English, with the evidence behind it.",
   },
   {
     number: "03",
     icon: UserCheck,
     title: "Keep the admin in control",
-    body: "Low-risk, reversible actions can run automatically. High-risk actions pause for an Allow or Stop decision, and trusted targets are never blocked.",
+    body: "Low-risk actions can run automatically. High-risk actions wait for your Allow or Stop decision.",
   },
 ];
 
@@ -63,10 +63,10 @@ export default function Home() {
           </Link>
           <Link
             href="/signup"
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#9ff06b]/25 bg-[#9ff06b]/10 px-3.5 text-sm text-[#b8ff88] transition hover:bg-[#9ff06b]/15"
+            className="group inline-flex h-9 items-center gap-2 rounded-lg border border-[#9ff06b]/25 bg-[#9ff06b]/10 px-3.5 text-sm text-[#b8ff88] transition hover:bg-[#9ff06b]/15"
           >
             Create account
-            <ArrowRight className="size-3.5" aria-hidden />
+            <ArrowRight className="size-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
           </Link>
         </nav>
       </header>
@@ -84,19 +84,18 @@ export default function Home() {
               <span className="block text-[#9ff06b]">Keep the control.</span>
             </h1>
             <p className="max-w-xl text-base leading-7 text-white/52 sm:text-lg sm:leading-8">
-              Watchr AI watches real security events, explains what looks risky,
-              and pauses only the actions that need an admin. Every decision is
-              recorded.
+              Watchr AI watches your apps, explains what looks risky, and pauses
+              high-risk actions until you decide.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/signup"
-              className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#9ff06b] px-5 text-sm font-semibold text-[#07100d] transition hover:bg-[#b8ff88]"
+              className="group inline-flex h-11 items-center gap-2 rounded-xl bg-[#9ff06b] px-5 text-sm font-semibold text-[#07100d] transition hover:bg-[#b8ff88]"
             >
               Create your workspace
-              <ArrowRight className="size-4" aria-hidden />
+              <ArrowRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
             </Link>
             <a
               href="#how-it-works"
@@ -252,7 +251,7 @@ export default function Home() {
       </section>
 
       <footer className="relative mx-auto flex max-w-6xl flex-col items-start justify-between gap-3 px-6 py-8 text-xs text-white/28 sm:flex-row sm:items-center lg:px-8">
-        <p>Watchr AI · Nexus-powered security agent</p>
+        <p>Watchr AI · Security control room for IT admins</p>
         <div className="flex flex-wrap items-center gap-4">
           <Link href="/privacy" className="transition hover:text-white/70">
             Privacy
@@ -260,9 +259,6 @@ export default function Home() {
           <Link href="/terms" className="transition hover:text-white/70">
             Terms
           </Link>
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em]">
-            Built for IT admins · every action logged
-          </p>
         </div>
       </footer>
     </main>

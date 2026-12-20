@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
+  ArrowRight,
   Bot,
   Check,
   ChevronRight,
@@ -78,7 +79,7 @@ function ChoiceCard({
         <span className="mt-1 block text-xs leading-5 text-white/42">{description}</span>
       </span>
       <ChevronRight
-        className="mt-2 size-4 shrink-0 text-white/20 transition group-hover:text-[#b8ff88]"
+        className="mt-0.5 size-4 shrink-0 text-white/20 transition group-hover:text-[#b8ff88]"
         aria-hidden
       />
     </button>
@@ -256,39 +257,39 @@ export function WatchrAutomaticConnect({
             Where does your app live?
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-white/45">
-            Choose one. Watchr shows only the sign-in and project picker that applies.
+            Choose where your app lives.
           </p>
           <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <ChoiceCard
               icon={<Database className="size-5" aria-hidden />}
               title="Supabase"
-              description="Sign in to Supabase, choose your project, then Connect."
+              description="Connect a project."
               onClick={() => chooseProvider("supabase")}
               recommended
             />
             <ChoiceCard
               icon={<Flame className="size-5" aria-hidden />}
               title="Firebase"
-              description="Sign in to Firebase, choose your project, then Connect."
+              description="Connect a project."
               onClick={() => chooseProvider("firebase")}
             />
             <ChoiceCard
               icon={<Cloud className="size-5" aria-hidden />}
               title="Website hosting"
-              description="Vercel, Netlify, or Cloudflare. Choose your hosted project."
+              description="Connect a hosted site."
               onClick={() => setStep("hosting")}
             />
             <ChoiceCard
               icon={<Laptop className="size-5" aria-hidden />}
               title="My own computer/server"
-              description="Download Watchr Connect and choose your app folder. No .log file needed."
+              description="Run the local helper."
               onClick={() => setStep("own-server")}
             />
             <div className="sm:col-span-2">
               <ChoiceCard
                 icon={<HelpCircle className="size-5" aria-hidden />}
                 title="I'm not sure"
-                description="Answer two plain questions and Watchr will point you to the right place."
+                description="Help me choose."
                 onClick={() => setStep("unsure")}
               />
             </div>
@@ -308,33 +309,22 @@ export function WatchrAutomaticConnect({
             <ChoiceCard
               icon={<Globe className="size-5" aria-hidden />}
               title="Vercel"
-              description="Sign in to Vercel and choose a project."
+              description="Connect a project."
               onClick={() => chooseProvider("vercel")}
             />
             <ChoiceCard
               icon={<Globe className="size-5" aria-hidden />}
               title="Netlify"
-              description="Sign in to Netlify and choose a site."
+              description="Connect a site."
               onClick={() => chooseProvider("netlify")}
             />
             <ChoiceCard
               icon={<Cloud className="size-5" aria-hidden />}
               title="Cloudflare"
-              description="Sign in to Cloudflare and choose a project."
+              description="Connect a project."
               onClick={() => chooseProvider("cloudflare")}
             />
           </div>
-          <p className="mt-4 text-xs leading-5 text-white/35">
-            Using your own domain? Choose the platform hosting it, or{" "}
-            <button
-              type="button"
-              onClick={() => setStep("own-server")}
-              className="text-white/65 underline decoration-white/20 underline-offset-2 hover:text-white"
-            >
-              My own computer/server
-            </button>{" "}
-            if you run the app yourself.
-          </p>
         </div>
       ) : null}
 
@@ -346,32 +336,30 @@ export function WatchrAutomaticConnect({
           <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-white">
             Let&apos;s find where your app lives.
           </h2>
-          <p className="mt-2 text-sm leading-6 text-white/45">
-            Pick the sentence that sounds most like your app.
-          </p>
+          <p className="mt-2 text-sm leading-6 text-white/45">Pick the closest match.</p>
           <div className="mt-5 space-y-3">
             <ChoiceCard
               icon={<Database className="size-5" aria-hidden />}
               title="My logins and database are in Supabase"
-              description="Connect your Supabase project."
+              description="Connect a project."
               onClick={() => chooseProvider("supabase")}
             />
             <ChoiceCard
               icon={<Flame className="size-5" aria-hidden />}
               title="My app uses Firebase"
-              description="Connect your Firebase project."
+              description="Connect a project."
               onClick={() => chooseProvider("firebase")}
             />
             <ChoiceCard
               icon={<Cloud className="size-5" aria-hidden />}
               title="My website is on Vercel, Netlify, or Cloudflare"
-              description="Choose your hosting project."
+              description="Choose your host."
               onClick={() => setStep("hosting")}
             />
             <ChoiceCard
               icon={<Laptop className="size-5" aria-hidden />}
               title="My app runs on my own computer or server"
-              description="Use Watchr Connect to read and start your app folder."
+              description="Use the local helper."
               onClick={() => setStep("own-server")}
             />
             <div className="rounded-2xl border border-white/8 bg-black/15 p-4">
@@ -381,7 +369,6 @@ export function WatchrAutomaticConnect({
               </p>
               <p className="mt-1 text-xs leading-5 text-white/42">
                 Go back and choose <span className="text-white/70">Connect with AI</span>.
-                It can inspect your app and set up the right connection.
               </p>
             </div>
           </div>
@@ -397,24 +384,22 @@ export function WatchrAutomaticConnect({
             Connect {providerLabels[provider]}.
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-white/45">
-            Sign in to {providerLabels[provider]} → choose your project → Connect.
-            No code or snippets.
+            Sign in and choose the project to watch.
           </p>
           <div className="mt-6 rounded-2xl border border-[#9ff06b]/20 bg-[#9ff06b]/[0.045] p-5">
             {providerConfigured ? (
               <>
                 <p className="text-sm text-white/65">
-                  Watchr opens {providerLabels[provider]} in this browser and asks you
-                  to approve the connection.
+                  You&apos;ll sign in to {providerLabels[provider]} and approve access.
                 </p>
                 <a
                   href={`/api/provider-connections/${provider}/start?connectorId=${encodeURIComponent(
                     connector.id,
                   )}`}
-                  className="mt-4 inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#9ff06b] px-5 text-sm font-semibold text-[#07100d] transition hover:bg-[#b8ff88]"
+                  className="group mt-4 inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#9ff06b] px-5 text-sm font-semibold text-[#07100d] transition hover:bg-[#b8ff88]"
                 >
                   Continue with {providerLabels[provider]}
-                  <ChevronRight className="size-4" aria-hidden />
+                  <ArrowRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
                 </a>
               </>
             ) : (
@@ -444,9 +429,7 @@ export function WatchrAutomaticConnect({
           <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-white">
             Which {providerLabels[provider]} project should Watchr watch?
           </h2>
-          <p className="mt-2 text-sm leading-6 text-white/45">
-            Pick the project, then click Connect. Your dashboard opens immediately.
-          </p>
+          <p className="mt-2 text-sm leading-6 text-white/45">Pick a project to connect.</p>
           {loadingProjects ? (
             <div className="mt-6 flex items-center gap-2 rounded-2xl border border-white/8 bg-black/15 p-5 text-sm text-white/50">
               <Loader2 className="size-4 animate-spin" aria-hidden />
@@ -517,11 +500,11 @@ export function WatchrAutomaticConnect({
                 type="button"
                 onClick={() => void connectProject()}
                 disabled={!selectedProject || busy}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#9ff06b] px-5 text-sm font-semibold text-[#07100d] transition hover:bg-[#b8ff88] disabled:opacity-45"
+                className="group inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#9ff06b] px-5 text-sm font-semibold text-[#07100d] transition hover:bg-[#b8ff88] disabled:opacity-45"
               >
                 {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
                 Connect project
-                <ChevronRight className="size-4" aria-hidden />
+                <ArrowRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
               </button>
             </div>
           )}
@@ -537,9 +520,8 @@ export function WatchrAutomaticConnect({
             Let Watchr read your app folder.
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-white/45">
-            Download Watchr Connect, open it, and choose the folder containing your
-            app. Watchr finds how to start it and attaches automatically. No{" "}
-            <code>.log</code> file is needed.
+            Download Watchr Connect and choose your app folder. It runs locally and
+            sends security events to Watchr.
           </p>
           <div className="mt-6 rounded-2xl border border-[#9ff06b]/25 bg-[#9ff06b]/[0.055] p-5">
             <button
@@ -551,8 +533,7 @@ export function WatchrAutomaticConnect({
               Download Watchr Connect
             </button>
             <p className="mt-3 text-xs leading-5 text-white/40">
-              Node.js is needed once; the launcher tells you if it is missing.
-              It reads the folder locally and only sends security events to Watchr.
+              Node.js is required once. The helper reads your folder locally.
             </p>
           </div>
           {downloaded ? (
@@ -573,8 +554,7 @@ export function WatchrAutomaticConnect({
           ) : null}
           <p className="mt-4 flex items-start gap-2 text-xs leading-5 text-white/35">
             <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-[#9ff06b]" aria-hidden />
-            If Watchr cannot start that app type automatically, it stops before pairing
-            and tells you to use Connect with AI instead.
+            If Watchr can&apos;t start your app automatically, use Connect with AI.
           </p>
         </div>
       ) : null}

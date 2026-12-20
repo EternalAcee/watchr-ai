@@ -44,9 +44,9 @@ export function WorkspaceForm() {
           {state.error}
         </p>
       ) : null}
-      <button type="submit" disabled={pending} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#9ff06b] px-4 text-sm font-semibold text-[#07100d] transition hover:bg-[#b8ff88] disabled:opacity-60">
+      <button type="submit" disabled={pending} className="group inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#9ff06b] px-4 text-sm font-semibold text-[#07100d] transition hover:bg-[#b8ff88] disabled:opacity-60">
         {pending ? "Creating workspace…" : "Create my workspace"}
-        <ArrowRight className="size-4" aria-hidden />
+        <ArrowRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
       </button>
     </form>
   );

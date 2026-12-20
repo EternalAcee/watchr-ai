@@ -1,8 +1,9 @@
 "use client";
 
 import { useActionState } from "react";
-import { ArrowRight, LogIn } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { signInWithGoogleAction } from "@/app/login/actions";
+import { GoogleGlyph } from "@/components/google-glyph";
 import { industryOptions, jobRoleOptions } from "@/lib/watchr/types";
 import { signUpAction, type SignupState } from "./actions";
 
@@ -20,7 +21,7 @@ export function SignupForm() {
           type="submit"
           className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-4 text-sm font-semibold text-white/80 transition hover:bg-white/[0.08] hover:text-white"
         >
-          <LogIn className="size-4 text-[#9ff06b]" aria-hidden />
+          <GoogleGlyph />
           Continue with Google
         </button>
       </form>
@@ -124,13 +125,13 @@ export function SignupForm() {
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#9ff06b] px-4 text-sm font-semibold text-[#07100d] transition hover:bg-[#b8ff88] disabled:opacity-60"
+        className="group inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#9ff06b] px-4 text-sm font-semibold text-[#07100d] transition hover:bg-[#b8ff88] disabled:opacity-60"
       >
         {pending ? "Creating your workspace…" : "Create account and company"}
-        <ArrowRight className="size-4" aria-hidden />
+        <ArrowRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
       </button>
       <p className="text-center text-[11px] leading-5 text-white/30">
-        By continuing, you agree to use Watchr responsibly. You can change these details in Settings.
+        You can change these details later in Settings.
       </p>
       </form>
     </>

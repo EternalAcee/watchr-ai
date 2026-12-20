@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { ArrowRight, LockKeyhole, LogIn, Mail } from "lucide-react";
+import { ArrowRight, LockKeyhole, Mail } from "lucide-react";
+import { GoogleGlyph } from "@/components/google-glyph";
 import { signInAction, signInWithGoogleAction, type LoginState } from "./actions";
 
 const initialState: LoginState = { error: "" };
@@ -19,7 +20,7 @@ export function LoginForm({ initialError = "" }: { initialError?: string }) {
           type="submit"
           className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-4 text-sm font-semibold text-white/80 transition hover:bg-white/[0.08] hover:text-white"
         >
-          <LogIn className="size-4 text-[#9ff06b]" aria-hidden />
+          <GoogleGlyph />
           Continue with Google
         </button>
       </form>
@@ -79,10 +80,10 @@ export function LoginForm({ initialError = "" }: { initialError?: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#9ff06b] px-4 text-sm font-semibold text-[#07100d] transition hover:bg-[#b8ff88] disabled:cursor-not-allowed disabled:opacity-60"
+        className="group inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#9ff06b] px-4 text-sm font-semibold text-[#07100d] transition hover:bg-[#b8ff88] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {pending ? "Checking credentials…" : "Enter control room"}
-        <ArrowRight className="size-4" aria-hidden />
+        <ArrowRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
       </button>
       </form>
     </>

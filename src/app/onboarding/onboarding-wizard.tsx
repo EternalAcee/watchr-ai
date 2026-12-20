@@ -7,7 +7,7 @@ import {
   ArrowLeft,
   Bot,
   CheckCircle2,
-  ChevronRight,
+  ArrowRight,
   Code2,
   Download,
   Loader2,
@@ -40,7 +40,6 @@ const methodLabels: Record<ConnectMethod, string> = {
 
 export function OnboardingWizard({
   orgName,
-  industry,
   defaultMode,
   baseUrl,
   configuredProviders,
@@ -49,7 +48,6 @@ export function OnboardingWizard({
   initialError,
 }: {
   orgName: string;
-  industry: string;
   defaultMode: ConnectorMode;
   baseUrl: string;
   configuredProviders: ProviderId[];
@@ -216,10 +214,6 @@ export function OnboardingWizard({
               </p>
             </div>
           </div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#9ff06b]/20 bg-[#9ff06b]/[0.055] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#b8ff88]">
-            <ShieldCheck className="size-3.5" aria-hidden />
-            Dashboard opens when your app connects
-          </div>
         </header>
 
         <div className="mt-8 rounded-3xl border border-white/10 bg-[#0a1410]/88 p-6 shadow-[0_25px_80px_rgba(0,0,0,0.35)] sm:p-8">
@@ -241,8 +235,8 @@ export function OnboardingWizard({
                 Connect your app to Watchr.
               </h1>
               <p className="mt-3 max-w-2xl text-sm leading-6 text-white/45">
-                Connect your app first. The moment it is connected, your dashboard
-                opens immediately. Watchr starts operating when events begin arriving.
+                Choose how you want to connect. Your control room opens as soon as
+                it&apos;s connected.
               </p>
 
               <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -257,11 +251,7 @@ export function OnboardingWizard({
                     Connect automatically
                   </h2>
                   <p className="mt-2 flex-1 text-sm leading-6 text-white/45">
-                    Choose where your app lives. Watchr shows only the sign-in and
-                    project picker that applies.
-                  </p>
-                  <p className="mt-3 text-xs leading-5 text-white/35">
-                    Supabase, Firebase, hosting platforms, or your own computer/server.
+                    Choose where your app lives and sign in to connect it.
                   </p>
                   <button
                     type="button"
@@ -286,11 +276,7 @@ export function OnboardingWizard({
                     Connect with AI
                   </h2>
                   <p className="mt-2 flex-1 text-sm leading-6 text-white/45">
-                    For web apps, mobile apps, and cloud backends. Copy one prompt
-                    into your AI coding assistant. It wires your backend for you.
-                  </p>
-                  <p className="mt-3 text-xs leading-5 text-white/35">
-                    Mobile apps connect through their backend or managed backend.
+                    Copy one prompt into your AI coding assistant.
                   </p>
                   <button
                     type="button"
@@ -308,11 +294,6 @@ export function OnboardingWizard({
                 </section>
               </div>
 
-              <p className="mt-4 text-xs leading-5 text-white/35">
-                We start with all watch categories enabled and tune the wording for{" "}
-                {industry}. You can change them later in Connectors.
-              </p>
-
               <details className="mt-6 rounded-2xl border border-white/8 bg-black/10">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3.5 text-sm text-white/55 transition hover:text-white">
                   <span className="flex items-center gap-2">
@@ -320,13 +301,12 @@ export function OnboardingWizard({
                     Developer setup
                   </span>
                   <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/25">
-                    SDK · snippets · terminal
+                    SDK · terminal
                   </span>
                 </summary>
                 <div className="flex flex-col gap-3 border-t border-white/6 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
                   <p className="max-w-xl text-xs leading-5 text-white/40">
-                    Prefer to wire it yourself? Get the SDK, Supabase or Firebase
-                    snippets, or the advanced terminal command.
+                    For developers who want to wire it manually.
                   </p>
                   <button
                     type="button"
@@ -339,23 +319,20 @@ export function OnboardingWizard({
                     ) : (
                       <Code2 className="size-3.5" aria-hidden />
                     )}
-                    Create developer code
+                    Create pairing code
                   </button>
                 </div>
               </details>
 
-              <div className="mt-6 flex flex-col gap-3 border-t border-white/6 pt-5 sm:flex-row sm:items-center sm:justify-between">
-                <Link
-                  href="/admin/demo"
-                  className="inline-flex items-center gap-2 text-xs text-white/40 transition hover:text-white/75"
-                >
-                  <ShieldCheck className="size-3.5" aria-hidden />
-                  Just exploring? Preview Demo Lab (sample data only)
-                  <ChevronRight className="size-3.5" aria-hidden />
+              <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-white/6 pt-5">
+                <Link href="/admin/demo" className="group inline-flex items-center gap-2 text-xs text-white/45 transition hover:text-white/80">
+                  <ShieldCheck className="size-3.5 text-[#9ff06b]" aria-hidden />
+                  Preview Demo Lab
+                  <ArrowRight className="size-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
                 </Link>
-                <p className="text-[11px] text-white/25">
-                  Demo Lab never fills your company dashboard.
-                </p>
+                <span className="rounded-full border border-white/8 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-white/30">
+                  Sample data only
+                </span>
               </div>
             </div>
           ) : (
@@ -420,10 +397,6 @@ export function OnboardingWizard({
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-white">{statusTitle}</p>
-                  <p className="mt-0.5 text-xs leading-5 text-white/38">
-                    Your dashboard opens as soon as your app is connected. After that,
-                    Watchr starts operating when events arrive.
-                  </p>
                 </div>
               </div>
             </div>

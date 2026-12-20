@@ -95,8 +95,7 @@ export function WatchrConnectMethod({
             Developer setup
           </h2>
           <p className="mt-1 text-sm leading-6 text-white/45">
-            Use the SDK directly, or pick a platform snippet below. Real events
-            appear automatically once your backend starts sending them.
+            Use the SDK or terminal command to start sending events.
           </p>
         </div>
         <WatchrConnectInstructions
@@ -124,9 +123,8 @@ export function WatchrConnectMethod({
             Connect with AI
           </h2>
           <p className="mt-1 text-sm leading-6 text-white/45">
-            Copy this prompt into your AI coding assistant. It adds Watchr to your
-            app&apos;s backend, sends real security events, and wires your Protect
-            actions.
+            Copy this prompt into your AI coding assistant. It wires Watchr into your
+            app and sends security events.
           </p>
         </div>
 
@@ -153,10 +151,6 @@ export function WatchrConnectMethod({
           </pre>
         </div>
 
-        <p className="text-xs leading-5 text-white/35">
-          Works for web apps, mobile apps through their backend, and managed
-          backends such as Supabase or Firebase. The pairing code is one-time.
-        </p>
       </div>
     );
   }
@@ -169,8 +163,7 @@ export function WatchrConnectMethod({
           Connect automatically
         </h2>
         <p className="mt-1 text-sm leading-6 text-white/45">
-          Download the launcher, open it, and choose your app folder. Watchr finds
-          the log file and starts sending new events. No terminal typing.
+          Download the launcher, open it, and choose your app folder.
         </p>
       </div>
 
@@ -210,8 +203,7 @@ export function WatchrConnectMethod({
           </button>
         </div>
         <p className="mt-3 text-xs leading-5 text-white/40">
-          For apps on a computer or server that write a <code>.log</code> file.
-          Node.js is needed once; the launcher tells you if it is missing.
+          Node.js is required once. The helper reads your app folder locally.
         </p>
       </div>
 
@@ -233,9 +225,8 @@ export function WatchrConnectMethod({
       ) : null}
 
       <p className="text-xs leading-5 text-white/35">
-        On Mac, if the downloaded file is blocked, right-click it and choose{" "}
-        <span className="text-white/60">Open</span>. For mobile apps or apps
-        without a local log file, use Connect with AI.
+        If the download is blocked on Mac, right-click it and choose{" "}
+        <span className="text-white/60">Open</span>.
       </p>
     </div>
   );

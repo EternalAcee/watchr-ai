@@ -48,7 +48,6 @@ export default async function LoginPage({
             {[
               "Observe first. Pause only real risk.",
               "Every action passes through the guard.",
-              "Admin overrides are recorded.",
             ].map((item) => (
               <div
                 key={item}
@@ -70,7 +69,7 @@ export default async function LoginPage({
               Sign in as an IT admin
             </h2>
             <p className="text-sm leading-6 text-white/45">
-              Use the admin account created in your Supabase project.
+              Sign in to your Watchr workspace.
             </p>
           </div>
           <LoginForm initialError={initialError ?? ""} />
@@ -81,7 +80,7 @@ export default async function LoginPage({
             </Link>
           </p>
           <p className="mt-3 text-center text-xs leading-5 text-white/30">
-            Protected by Supabase Auth and Row Level Security.
+            Your workspace stays private.
           </p>
         </section>
       </div>
