@@ -6,6 +6,8 @@
 
 **Live app:** https://watchr-ai.vercel.app
 
+> **Provider support status:** Only **Supabase** and **Firebase** automatic provider connections are live. **Vercel, Netlify, Cloudflare, and other hosting-provider connections are not active yet.** Their choices appear in the onboarding UI, but those branches do not connect or ingest logs. Use Supabase, Firebase, Watchr Connect, or the own-server helper for real monitoring.
+
 ## What works
 
 - **Public sign-up** with searchable company role and industry/niche (including Blockchain & Crypto)
@@ -74,7 +76,7 @@ Apply in order with `supabase db push --remote --yes` or the Supabase SQL editor
 2. Choose **Connect automatically**. Watchr shows a short pairing code and asks where the app lives:
    - **Supabase** (live): sign in to Supabase, choose your project, click **Connect**. The dashboard opens immediately.
    - **Firebase** (live OAuth client): sign in with Google, choose your Firebase project, click **Connect**. Watchr reads Firebase/Google Cloud logs through the official APIs. The Google OAuth app is published to production; Google may still show its standard unverified-app notice while branding/scopes are unverified.
-   - **Website hosting (Vercel / Netlify / Cloudflare)**: the choices and sign-in steps are present, but these branches are not active. Vercel project and monitoring permissions are still in private beta on the Watchr account; Netlify's public API does not expose runtime security logs. Use Connect with AI for now.
+- **Website hosting (Vercel / Netlify / Cloudflare)**: the choices and sign-in steps are present, but these branches are **not active**. Vercel project and monitoring permissions are still in private beta on the Watchr account; Netlify's public API does not expose runtime security logs; Cloudflare is not implemented. Use Supabase, Firebase, Watchr Connect, or Connect with AI for now.
    - **My own computer/server**: download Watchr Connect, open it, and choose the app folder. It reads the folder, detects a Node/Next app, starts it with the local hook, and pairs with Watchr. No `.log` file is required.
    - **I’m not sure**: two plain-language choices point to the right provider or folder method.
 3. As soon as the app connects, the control room opens. It may be empty; Watchr starts operating when events arrive.
