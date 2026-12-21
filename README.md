@@ -6,7 +6,7 @@
 
 **Live app:** https://watchr-ai.vercel.app
 
-> **Provider support status:** Only **Supabase** and **Firebase** automatic provider connections are live. **Vercel, Netlify, Cloudflare, and other hosting-provider connections are not active yet.** Their choices appear in the onboarding UI, but those branches do not connect or ingest logs. Use Supabase, Firebase, Watchr Connect, or the own-server helper for real monitoring.
+> **Provider support status:** Only **Supabase** and **Firebase** automatic provider connections are live. **Vercel, Netlify, Cloudflare, and other hosting-provider connections are not active yet.** Their choices appear in the onboarding UI, but those branches do not connect or ingest logs. **Connect with AI is live and working**, along with Watchr Connect and the own-server helper. Use Supabase, Firebase, Connect with AI, Watchr Connect, or the own-server helper for real monitoring.
 
 ## What works
 

@@ -15,7 +15,7 @@ Updated December 18, 2026.
 | Data, auth, realtime | Supabase Free — Postgres, Auth, RLS, Realtime | Secure warehouse with ID checker and intercom | Stores each company separately, protects rows with RLS, and updates the dashboard live. |
 | Hosting | GitHub Free + Vercel Hobby | Filing cabinet and automatic publisher | Push to `main` deploys automatically; every branch push gets a preview. |
 | Agent | Nexus Auto via Fireworks Responses API + deterministic rules fallback | Brain + checklist | Expanded rules detect common attacks reliably; Nexus Auto (`model: auto`) explains incidents and suggests next steps. No Gemini key is required. |
-| Real connector | Watchr Connect agent + Supabase and Firebase OAuth provider connections | Security cameras attached to the app | Reads an app folder or connects a Supabase/Firebase project, sends real events, and applies approved Protect-mode actions. Only Supabase and Firebase provider connections are live; Vercel, Netlify, and Cloudflare are not active. |
+| Real connector | Watchr Connect agent + Supabase and Firebase OAuth provider connections | Security cameras attached to the app | Reads an app folder or connects a Supabase/Firebase project, sends real events, and applies approved Protect-mode actions. Only Supabase and Firebase provider connections are live; Connect with AI, Watchr Connect, and the own-server helper also work. Vercel, Netlify, and Cloudflare are not active. |
 | Testing | Vitest + Playwright + GitHub Actions | Checklist, robot user, inspector | Covers detection, guard, multi-company isolation, onboarding, settings, and mobile layout. |
 
 ## Accounts and free plans
