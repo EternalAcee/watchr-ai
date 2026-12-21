@@ -64,3 +64,12 @@ a {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(159, 240, 107, 0.32);
 }
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

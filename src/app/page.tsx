@@ -73,11 +73,6 @@ export default function Home() {
 
       <section className="relative mx-auto grid max-w-6xl items-center gap-14 px-6 pb-24 pt-12 lg:grid-cols-[1fr_0.96fr] lg:px-8 lg:pb-32 lg:pt-20">
         <div className="space-y-7">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#9ff06b]/20 bg-[#9ff06b]/8 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#b8ff88]">
-            <span className="size-1.5 animate-pulse rounded-full bg-[#9ff06b]" />
-            Real-time security agent for IT admins
-          </div>
-
           <div className="space-y-5">
             <h1 className="max-w-2xl text-5xl font-semibold leading-[0.98] tracking-[-0.055em] text-balance sm:text-6xl lg:text-7xl">
               See the attack.
@@ -92,14 +87,14 @@ export default function Home() {
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/signup"
-              className="group inline-flex h-11 items-center gap-2 rounded-xl bg-[#9ff06b] px-5 text-sm font-semibold text-[#07100d] transition hover:bg-[#b8ff88]"
+              className="group inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#9ff06b] px-5 text-sm font-semibold text-[#07100d] transition hover:bg-[#b8ff88] sm:w-auto"
             >
               Create your workspace
               <ArrowRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
             </Link>
             <a
               href="#how-it-works"
-              className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.025] px-5 text-sm text-white/65 transition hover:border-white/20 hover:text-white"
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.025] px-5 text-sm text-white/65 transition hover:border-white/20 hover:text-white sm:w-auto"
             >
               See how the guard works
             </a>
@@ -136,9 +131,9 @@ export default function Home() {
               </span>
             </div>
 
-            <div className="space-y-4 p-5">
+            <div className="space-y-4 p-4 sm:p-5">
               <div className="rounded-2xl border border-red-300/18 bg-red-300/[0.035] p-4">
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex flex-wrap items-start justify-between gap-2">
                   <span className="flex items-center gap-2 text-sm font-medium text-white">
                     <span className="grid size-7 place-items-center rounded-lg border border-red-300/25 bg-red-300/10 text-red-200">
                       <ShieldCheck className="size-3.5" aria-hidden />
@@ -155,21 +150,21 @@ export default function Home() {
                   the non-admin account.
                 </p>
                 <div className="mt-4 grid gap-2">
-                  <div className="flex items-center justify-between gap-3 rounded-xl border border-white/7 bg-black/20 px-3 py-2.5">
+                  <div className="flex flex-col items-start gap-2 rounded-xl border border-white/7 bg-black/20 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                     <span className="flex items-center gap-2 font-mono text-[11px] text-white/70">
                       <Ban className="size-3.5 text-red-200" aria-hidden />
                       block_ip → 198.51.100.23
                     </span>
-                    <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-emerald-200">
+                    <span className="whitespace-nowrap font-mono text-[9px] uppercase tracking-[0.1em] text-emerald-200">
                       Auto-executed
                     </span>
                   </div>
-                  <div className="flex items-center justify-between gap-3 rounded-xl border border-white/7 bg-black/20 px-3 py-2.5">
+                  <div className="flex flex-col items-start gap-2 rounded-xl border border-white/7 bg-black/20 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                     <span className="flex items-center gap-2 font-mono text-[11px] text-white/70">
                       <LockKeyhole className="size-3.5 text-sky-200" aria-hidden />
                       lock_account → finance@…
                     </span>
-                    <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-emerald-200">
+                    <span className="whitespace-nowrap font-mono text-[9px] uppercase tracking-[0.1em] text-emerald-200">
                       Auto-executed
                     </span>
                   </div>
@@ -177,7 +172,7 @@ export default function Home() {
               </div>
 
               <div className="rounded-2xl border border-amber-300/18 bg-amber-300/[0.035] p-4">
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex flex-wrap items-start justify-between gap-2">
                   <span className="flex items-center gap-2 text-sm font-medium text-white">
                     <span className="grid size-7 place-items-center rounded-lg border border-amber-300/25 bg-amber-300/10 text-amber-100">
                       <Terminal className="size-3.5" aria-hidden />
@@ -193,12 +188,12 @@ export default function Home() {
                   The guard paused it. It also denied blocking trusted IP
                   203.0.113.10.
                 </p>
-                <div className="mt-4 flex items-center gap-2">
-                  <span className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#9ff06b] px-3 text-[11px] font-semibold text-[#07100d]">
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <span className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#9ff06b] px-3 text-[11px] font-semibold text-[#07100d]">
                     <Check className="size-3.5" aria-hidden />
                     Allow action
                   </span>
-                  <span className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-red-300/25 bg-red-300/[0.07] px-3 text-[11px] font-semibold text-red-100">
+                  <span className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border border-red-300/25 bg-red-300/[0.07] px-3 text-[11px] font-semibold text-red-100">
                     Stop
                   </span>
                   <span className="ml-auto flex items-center gap-1.5 font-mono text-[10px] text-white/30">
