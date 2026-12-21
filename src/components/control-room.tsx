@@ -29,6 +29,7 @@ import {
   Loader2,
   LockKeyhole,
   LogIn,
+  Menu,
   Play,
   RotateCcw,
   Server,
@@ -222,6 +223,15 @@ function Sidebar({
   orgName: string;
   session: ControlRoomSession;
 }) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [mobileOpen]);
   const links = (
     <>
       {navItems.map((item) => {
@@ -230,6 +240,7 @@ function Sidebar({
           <Link
             key={item.id}
             href={item.href}
+            onClick={() => setMobileOpen(false)}
             className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition ${
               active
                 ? "bg-[#9ff06b]/10 text-[#b8ff88]"
@@ -279,47 +290,49 @@ function Sidebar({
 
       <div className="w-full min-w-0 border-b border-white/7 bg-[#07100d]/95 px-4 py-3 lg:hidden">
         <div className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2">
-            <WatchrMark height={14} />
-            <span className="truncate text-sm font-semibold text-white">{orgName}</span>
+          <div className="flex min-w-0 items-center gap-3">
+            <button type="button" onClick={() => setMobileOpen(true)} aria-label="Open navigation" className="grid size-9 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/[0.03] text-white/65 hover:text-white">
+              <Menu className="size-4" aria-hidden />
+            </button>
+            <div className="flex min-w-0 items-center gap-2">
+              <WatchrMark height={14} />
+              <span className="truncate text-sm font-semibold text-white">{orgName}</span>
+            </div>
           </div>
           <form action={signOutAction}>
-            <button type="submit" className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-[11px] text-white/55 hover:text-white">
-              Sign out
-            </button>
+            <button type="submit" className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-[11px] text-white/55 hover:text-white">Sign out</button>
           </form>
         </div>
-        <nav className="mt-2.5 flex flex-wrap gap-1.5">
-          {navItems.map((item) => (
-            <Link
-              key={item.id}
-              href={item.href}
-              className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium ${
-                section === item.id
-                  ? "bg-[#9ff06b]/12 text-[#b8ff88]"
-                  : "text-white/45 hover:text-white/75"
-              }`}
-            >
-              {item.label}
-            </Link>
-          ))}
-          <Link href="/admin/demo" className="shrink-0 rounded-full px-3 py-1.5 text-xs font-medium text-white/35">
-            Demo Lab
-          </Link>
-        </nav>
       </div>
+
+      {mobileOpen ? (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <button type="button" aria-label="Close navigation" onClick={() => setMobileOpen(false)} className="absolute inset-0 bg-black/65 backdrop-blur-sm" />
+          <aside className="relative flex h-full w-72 max-w-[82vw] flex-col border-r border-white/10 bg-[#07100d] shadow-[20px_0_60px_rgba(0,0,0,0.55)]">
+            <div className="flex h-16 items-center justify-between gap-3 border-b border-white/7 px-4">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="grid size-9 place-items-center rounded-xl border border-[#9ff06b]/25 bg-[#9ff06b]/10 text-[#b8ff88]"><WatchrMark height={16} /></span>
+                <div className="min-w-0"><p className="text-sm font-semibold text-white">Watchr AI</p><p className="truncate font-mono text-[9px] uppercase tracking-[0.13em] text-white/35">{orgName}</p></div>
+              </div>
+              <button type="button" onClick={() => setMobileOpen(false)} aria-label="Close navigation" className="rounded-lg p-1.5 text-white/45 hover:bg-white/[0.05] hover:text-white"><X className="size-4" aria-hidden /></button>
+            </div>
+            <nav className="flex-1 space-y-1 overflow-y-auto p-3">{links}</nav>
+            <div className="border-t border-white/7 p-3">
+              <p className="px-3 pb-2 font-mono text-[9px] uppercase tracking-[0.16em] text-white/25">Sandbox</p>
+              <Link href="/admin/demo" onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm text-white/40 transition hover:bg-white/[0.035] hover:text-white/75"><Play className="size-4" aria-hidden />Demo Lab</Link>
+              <div className="mt-3 rounded-xl border border-white/7 bg-black/15 px-3 py-2.5"><p className="truncate text-xs text-white/65">{session.displayName}</p><p className="truncate text-[10px] text-white/30">{session.jobRole}</p></div>
+            </div>
+          </aside>
+        </div>
+      ) : null}
     </>
   );
 }
 
-function PageHeading({ eyebrow, title, description, action }: { eyebrow: string; title: string; description: string; action?: ReactNode }) {
+function PageHeading({ title, action }: { title: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-      <div>
-        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#9ff06b]">{eyebrow}</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-white">{title}</h1>
-        <p className="mt-1.5 max-w-2xl text-sm leading-6 text-white/45">{description}</p>
-      </div>
+    <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <h1 className="text-3xl font-semibold tracking-[-0.04em] text-white">{title}</h1>
       {action}
     </div>
   );
@@ -546,7 +559,7 @@ function ConnectorsView({ state, refresh, canManage, configuredProviders }: { st
 
   return (
     <div className="space-y-6">
-      <PageHeading eyebrow="How Watchr hears your systems" title="Connectors" description="Connect the apps and servers you want Watchr to watch." />
+      <PageHeading title="Connectors" />
       {displayMessage ? <div className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white/65">{displayMessage}</div> : null}
       {canManage ? (
         <section className="rounded-2xl border border-white/8 bg-[#0a1410]/80 p-5">
@@ -633,7 +646,7 @@ function SafeListView({ state, refresh, canManage }: { state: WatchrState; refre
   async function remove(id: string) { const response = await fetch(`/api/safe-list/${id}`, { method: "DELETE" }); if (response.ok) await refresh(); }
   return (
     <div className="space-y-6">
-      <PageHeading eyebrow="Never-touch protection" title="Safe List" description="Targets Watchr will never block or lock." />
+      <PageHeading title="Safe List" />
       {message ? <div className="rounded-xl border border-red-300/20 bg-red-300/[0.06] px-4 py-3 text-sm text-red-100">{message}</div> : null}
       {canManage ? <section className="rounded-2xl border border-white/8 bg-[#0a1410]/80 p-5"><h2 className="text-sm font-semibold text-white">Add a protected target</h2><div className="mt-4 grid gap-3 md:grid-cols-[140px_1fr_1fr_auto]"><select value={kind} onChange={(event) => setKind(event.target.value as "ip" | "domain" | "account")} className="h-10 rounded-xl border border-white/10 bg-[#07100d] px-3 text-sm text-white"><option value="ip">IP address</option><option value="domain">Domain</option><option value="account">Account</option></select><input value={value} onChange={(event) => setValue(event.target.value)} placeholder="e.g. 203.0.113.10" className="h-10 rounded-xl border border-white/10 bg-[#07100d] px-3 text-sm text-white outline-none" /><input value={label} onChange={(event) => setLabel(event.target.value)} placeholder="Label (Office IP)" className="h-10 rounded-xl border border-white/10 bg-[#07100d] px-3 text-sm text-white outline-none" /><button type="button" onClick={() => void add()} disabled={busy || !value.trim() || !label.trim()} className="inline-flex h-10 items-center justify-center rounded-xl bg-[#9ff06b] px-4 text-sm font-semibold text-[#07100d] disabled:opacity-45">Add</button></div></section> : null}
       <section className="overflow-hidden rounded-2xl border border-white/8 bg-[#0a1410]/80"><div className="border-b border-white/7 px-5 py-4"><h2 className="text-sm font-semibold text-white">Protected targets</h2></div>{!state.trustedTargets.length ? <div className="p-8 text-center text-sm text-white/35">Nothing on the safe list yet.</div> : <ul className="divide-y divide-white/5">{state.trustedTargets.map((target) => <li key={target.id} className="flex items-center justify-between gap-4 px-5 py-3"><div><p className="font-mono text-xs text-white/75">{target.value}</p><p className="text-[11px] text-white/35">{target.label}</p></div><div className="flex items-center gap-2"><span className="rounded-md border border-white/8 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-white/40">{target.kind}</span>{canManage ? <button type="button" onClick={() => void remove(target.id)} className="rounded-lg p-1.5 text-white/25 hover:bg-red-300/10 hover:text-red-200" aria-label={`Remove ${target.value}`}><Trash2 className="size-3.5" aria-hidden /></button> : null}</div></li>)}</ul>}</section>
@@ -670,7 +683,7 @@ function SettingsView({ state, session, refresh, canManage }: { state: WatchrSta
   const field = "h-10 w-full rounded-xl border border-white/10 bg-[#07100d] px-3 text-sm text-white outline-none focus:border-[#9ff06b]/60";
   return (
     <div className="space-y-6">
-      <PageHeading eyebrow="Manage your workspace" title="Settings" description="Company, profile, team, and defaults." />
+      <PageHeading title="Settings" />
       {message ? <div className="rounded-xl border border-emerald-400/20 bg-emerald-400/[0.06] px-4 py-3 text-sm text-emerald-100">{message}</div> : null}
       {error ? <div className="rounded-xl border border-red-300/20 bg-red-300/[0.06] px-4 py-3 text-sm text-red-100">{error}</div> : null}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
@@ -758,7 +771,7 @@ export function ControlRoom({
 
             {section === "overview" ? (
               <>
-                <PageHeading eyebrow="Company overview" title={`Good to see you, ${session.displayName.split(" ")[0]}.`} description="Your company's security at a glance." action={<Link href="/admin/connectors" className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#9ff06b] px-4 text-sm font-semibold text-[#07100d] hover:bg-[#b8ff88]"><Server className="size-4" aria-hidden />Manage connectors</Link>} />
+                <PageHeading title={`Good to see you, ${session.displayName.split(" ")[0]}.`} action={<Link href="/admin/connectors" className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#9ff06b] px-4 text-sm font-semibold text-[#07100d] hover:bg-[#b8ff88]"><Server className="size-4" aria-hidden />Manage connectors</Link>} />
                 <section className="grid grid-cols-2 gap-3 xl:grid-cols-4"><StatCard label="Events watched" value={state.stats.totalEvents} icon={Activity} tone="text-sky-300" /><StatCard label="Open incidents" value={state.stats.openIncidents} icon={ShieldAlert} tone="text-red-300" /><StatCard label="Auto-contained" value={state.stats.autoActions} icon={Zap} tone="text-emerald-300" /><StatCard label="Awaiting admin" value={state.stats.pendingApprovals} icon={UserCheck} tone={state.stats.pendingApprovals > 0 ? "text-amber-200" : "text-white/35"} /></section>
                 {!state.connectors.length ? <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-[#9ff06b]/20 bg-[#9ff06b]/[0.045] p-5 sm:flex-row sm:items-center"><div><p className="text-sm font-semibold text-white">Connect your first source</p><p className="mt-1 text-sm leading-6 text-white/45">Add an app or server so Watchr can start watching.</p></div><Link href="/admin/connectors" className="group inline-flex h-9 shrink-0 items-center gap-2 rounded-lg bg-[#9ff06b] px-3.5 text-xs font-semibold text-[#07100d]">Add source<ArrowRight className="size-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden /></Link></div> : null}
                 <section className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.85fr)]">
@@ -777,19 +790,19 @@ export function ControlRoom({
             ) : null}
 
             {section === "events" ? (
-              <><PageHeading eyebrow="What is happening" title="Live Events" description="Every event Watchr has received." /><div className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/8 bg-[#0a1410]/80 p-4"><input value={eventSearch} onChange={(event) => setEventSearch(event.target.value)} placeholder="Search events, users, IPs, files…" className="h-10 min-w-56 flex-1 rounded-xl border border-white/10 bg-[#07100d] px-3 text-sm text-white outline-none focus:border-[#9ff06b]/60" /><select value={eventFilter} onChange={(event) => setEventFilter(event.target.value as "all" | EventType)} className="h-10 rounded-xl border border-white/10 bg-[#07100d] px-3 text-sm text-white"><option value="all">All event types</option>{Object.keys(allWatchPreferences(true)).map((type) => <option key={type} value={type}>{humanize(type)}</option>)}</select><span className="font-mono text-[10px] text-white/30">{filteredEvents.length} shown</span><button type="button" onClick={() => downloadCsv("watchr-events.csv", ["Time", "Type", "Actor", "IP", "Target", "Source", "Severity", "Message"], filteredEvents.map((event) => [event.occurredAt, event.eventType, event.actor, event.ip, event.target, event.source, event.severity, event.message]))} disabled={!filteredEvents.length} className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 text-xs text-white/65 hover:text-white disabled:opacity-40"><Download className="size-3.5" aria-hidden />Export CSV</button></div><div className="overflow-hidden rounded-2xl border border-white/8 bg-[#0a1410]/80"><EventRows events={filteredEvents.slice(0, 150)} /></div></>
+              <><PageHeading title="Live Events" /><div className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/8 bg-[#0a1410]/80 p-4"><input value={eventSearch} onChange={(event) => setEventSearch(event.target.value)} placeholder="Search events, users, IPs, files…" className="h-10 min-w-56 flex-1 rounded-xl border border-white/10 bg-[#07100d] px-3 text-sm text-white outline-none focus:border-[#9ff06b]/60" /><select value={eventFilter} onChange={(event) => setEventFilter(event.target.value as "all" | EventType)} className="h-10 rounded-xl border border-white/10 bg-[#07100d] px-3 text-sm text-white"><option value="all">All event types</option>{Object.keys(allWatchPreferences(true)).map((type) => <option key={type} value={type}>{humanize(type)}</option>)}</select><span className="font-mono text-[10px] text-white/30">{filteredEvents.length} shown</span><button type="button" onClick={() => downloadCsv("watchr-events.csv", ["Time", "Type", "Actor", "IP", "Target", "Source", "Severity", "Message"], filteredEvents.map((event) => [event.occurredAt, event.eventType, event.actor, event.ip, event.target, event.source, event.severity, event.message]))} disabled={!filteredEvents.length} className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 text-xs text-white/65 hover:text-white disabled:opacity-40"><Download className="size-3.5" aria-hidden />Export CSV</button></div><div className="overflow-hidden rounded-2xl border border-white/8 bg-[#0a1410]/80"><EventRows events={filteredEvents.slice(0, 150)} /></div></>
             ) : null}
 
             {section === "incidents" ? (
-              <><PageHeading eyebrow="What Watchr thinks is risky" title="Incidents" description="Alerts with evidence and a clear next step." /><div className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/8 bg-[#0a1410]/80 p-4"><input value={incidentSearch} onChange={(event) => setIncidentSearch(event.target.value)} placeholder="Search incidents, rules, evidence…" className="h-10 min-w-56 flex-1 rounded-xl border border-white/10 bg-[#07100d] px-3 text-sm text-white outline-none focus:border-[#9ff06b]/60" /><select value={incidentRisk} onChange={(event) => setIncidentRisk(event.target.value as "all" | "high" | "suspicious")} className="h-10 rounded-xl border border-white/10 bg-[#07100d] px-3 text-sm text-white"><option value="all">All risk levels</option><option value="high">High risk</option><option value="suspicious">Suspicious</option></select><span className="font-mono text-[10px] text-white/30">{filteredIncidents.length} shown</span><button type="button" onClick={() => downloadCsv("watchr-incidents.csv", ["Created", "Title", "Risk", "Confidence", "Status", "Rule", "Agent", "Summary", "Evidence"], filteredIncidents.map((incident) => [incident.createdAt, incident.title, incident.riskLevel, incident.confidence, incident.status, incident.detectionRule, incident.agentProvider, incident.summary, incident.evidence.join(" | ")]))} disabled={!filteredIncidents.length} className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 text-xs text-white/65 hover:text-white disabled:opacity-40"><Download className="size-3.5" aria-hidden />Export CSV</button></div><div className="space-y-4">{filteredIncidents.length ? filteredIncidents.map((incident) => <IncidentCard key={incident.id} incident={incident} actions={state.actions.filter((action) => action.incidentId === incident.id)} />) : <div className="rounded-2xl border border-dashed border-white/10 p-10 text-center text-sm text-white/35">No incidents match this search.</div>}</div></>
+              <><PageHeading title="Incidents" /><div className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/8 bg-[#0a1410]/80 p-4"><input value={incidentSearch} onChange={(event) => setIncidentSearch(event.target.value)} placeholder="Search incidents, rules, evidence…" className="h-10 min-w-56 flex-1 rounded-xl border border-white/10 bg-[#07100d] px-3 text-sm text-white outline-none focus:border-[#9ff06b]/60" /><select value={incidentRisk} onChange={(event) => setIncidentRisk(event.target.value as "all" | "high" | "suspicious")} className="h-10 rounded-xl border border-white/10 bg-[#07100d] px-3 text-sm text-white"><option value="all">All risk levels</option><option value="high">High risk</option><option value="suspicious">Suspicious</option></select><span className="font-mono text-[10px] text-white/30">{filteredIncidents.length} shown</span><button type="button" onClick={() => downloadCsv("watchr-incidents.csv", ["Created", "Title", "Risk", "Confidence", "Status", "Rule", "Agent", "Summary", "Evidence"], filteredIncidents.map((incident) => [incident.createdAt, incident.title, incident.riskLevel, incident.confidence, incident.status, incident.detectionRule, incident.agentProvider, incident.summary, incident.evidence.join(" | ")]))} disabled={!filteredIncidents.length} className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 text-xs text-white/65 hover:text-white disabled:opacity-40"><Download className="size-3.5" aria-hidden />Export CSV</button></div><div className="space-y-4">{filteredIncidents.length ? filteredIncidents.map((incident) => <IncidentCard key={incident.id} incident={incident} actions={state.actions.filter((action) => action.incidentId === incident.id)} />) : <div className="rounded-2xl border border-dashed border-white/10 p-10 text-center text-sm text-white/35">No incidents match this search.</div>}</div></>
             ) : null}
 
             {section === "approvals" ? (
-              <><PageHeading eyebrow="Your decisions" title="Approvals" description="Actions waiting for your decision." /><div className="space-y-4">{pendingActions.length ? pendingActions.map((action) => { const incident = state.incidents.find((item) => item.id === action.incidentId); return <div key={action.id} className="space-y-2"><p className="px-1 text-xs text-white/38">From: <span className="text-white/65">{incident?.title ?? "Incident"}</span></p><ActionCard action={action} onDecide={decide} busy={busyAction} /></div>; }) : <div className="rounded-2xl border border-dashed border-white/10 bg-[#08110e]/55 p-10 text-center"><CheckCircle2 className="mx-auto size-6 text-emerald-300" aria-hidden /><p className="mt-3 text-sm font-medium text-white/75">Nothing waiting for you</p><p className="mt-1 text-xs text-white/35">Actions that need your approval will show up here.</p></div>}</div></>
+              <><PageHeading title="Approvals" /><div className="space-y-4">{pendingActions.length ? pendingActions.map((action) => { const incident = state.incidents.find((item) => item.id === action.incidentId); return <div key={action.id} className="space-y-2"><p className="px-1 text-xs text-white/38">From: <span className="text-white/65">{incident?.title ?? "Incident"}</span></p><ActionCard action={action} onDecide={decide} busy={busyAction} /></div>; }) : <div className="rounded-2xl border border-dashed border-white/10 bg-[#08110e]/55 p-10 text-center"><CheckCircle2 className="mx-auto size-6 text-emerald-300" aria-hidden /><p className="mt-3 text-sm font-medium text-white/75">Nothing waiting for you</p><p className="mt-1 text-xs text-white/35">Actions that need your approval will show up here.</p></div>}</div></>
             ) : null}
 
             {section === "audit" ? (
-              <><PageHeading eyebrow="Proof of every decision" title="Audit Trail" description="Every decision and change, in order." /><div className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/8 bg-[#0a1410]/80 p-4"><input value={auditSearch} onChange={(event) => setAuditSearch(event.target.value)} placeholder="Search actors, actions, decisions…" className="h-10 min-w-56 flex-1 rounded-xl border border-white/10 bg-[#07100d] px-3 text-sm text-white outline-none focus:border-[#9ff06b]/60" /><span className="font-mono text-[10px] text-white/30">{filteredAudit.length} shown</span><button type="button" onClick={() => downloadCsv("watchr-audit-trail.csv", ["Time", "Actor", "Event", "Message", "Incident", "Action"], filteredAudit.map((log) => [log.createdAt, log.actor, log.eventType, log.message, log.incidentId, log.actionId]))} disabled={!filteredAudit.length} className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 text-xs text-white/65 hover:text-white disabled:opacity-40"><Download className="size-3.5" aria-hidden />Export CSV</button></div><div className="overflow-hidden rounded-2xl border border-white/8 bg-[#0a1410]/80"><AuditRows logs={filteredAudit.slice(0, 150)} /></div></>
+              <><PageHeading title="Audit Trail" /><div className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/8 bg-[#0a1410]/80 p-4"><input value={auditSearch} onChange={(event) => setAuditSearch(event.target.value)} placeholder="Search actors, actions, decisions…" className="h-10 min-w-56 flex-1 rounded-xl border border-white/10 bg-[#07100d] px-3 text-sm text-white outline-none focus:border-[#9ff06b]/60" /><span className="font-mono text-[10px] text-white/30">{filteredAudit.length} shown</span><button type="button" onClick={() => downloadCsv("watchr-audit-trail.csv", ["Time", "Actor", "Event", "Message", "Incident", "Action"], filteredAudit.map((log) => [log.createdAt, log.actor, log.eventType, log.message, log.incidentId, log.actionId]))} disabled={!filteredAudit.length} className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 text-xs text-white/65 hover:text-white disabled:opacity-40"><Download className="size-3.5" aria-hidden />Export CSV</button></div><div className="overflow-hidden rounded-2xl border border-white/8 bg-[#0a1410]/80"><AuditRows logs={filteredAudit.slice(0, 150)} /></div></>
             ) : null}
 
             {section === "connectors" ? <ConnectorsView state={state} refresh={refresh} canManage={canManage} configuredProviders={configuredProviders} /> : null}
@@ -823,7 +836,7 @@ export function DemoLab({ initialState }: { initialState: WatchrState }) {
     <div className="min-h-screen bg-[#050a08] text-[#e8f0ec]">
       <div className="mx-auto max-w-[1300px] px-4 py-6 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-            <div><div><Link href="/admin" className="inline-flex items-center gap-1.5 text-xs text-white/40 hover:text-white"><ArrowLeft className="size-3.5" aria-hidden />Back to my control room</Link></div><div className="mt-3 flex"><span className="inline-flex items-center gap-2 rounded-full border border-amber-300/25 bg-amber-300/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-amber-100"><Play className="size-3" aria-hidden />Sandbox · demo data only</span></div><h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em]">Demo Lab</h1><p className="mt-1 max-w-2xl text-sm leading-6 text-white/45">Practice with sample data. Nothing here touches your real workspace.</p></div>
+            <div><div><Link href="/admin" className="inline-flex items-center gap-1.5 text-xs text-white/40 hover:text-white"><ArrowLeft className="size-3.5" aria-hidden />Back to my control room</Link></div><div className="mt-3 flex"><span className="inline-flex items-center gap-2 rounded-full border border-amber-300/25 bg-amber-300/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-amber-100"><Play className="size-3" aria-hidden />Sandbox · demo data only</span></div><h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em]">Demo Lab</h1></div>
           <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"><button type="button" onClick={() => void run("normal")} disabled={Boolean(busyScenario)} className="inline-flex h-9 items-center rounded-lg border border-white/10 bg-white/[0.03] px-3 text-xs text-white/65 disabled:opacity-45">Normal traffic</button><button type="button" onClick={() => void run("attack")} disabled={Boolean(busyScenario)} className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#9ff06b] px-3.5 text-xs font-semibold text-[#07100d] disabled:opacity-45">{busyScenario === "attack" ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <Play className="size-3.5" aria-hidden />}Run attack replay</button><button type="button" onClick={() => void run("phishing")} disabled={Boolean(busyScenario)} className="inline-flex h-9 items-center rounded-lg border border-white/10 bg-white/[0.03] px-3 text-xs text-white/65 disabled:opacity-45">Test phishing link</button><button type="button" onClick={() => void run("injection")} disabled={Boolean(busyScenario)} className="inline-flex h-9 items-center rounded-lg border border-amber-300/20 bg-amber-300/[0.06] px-3 text-xs text-amber-100/80 disabled:opacity-45">Try prompt injection</button><button type="button" onClick={() => void run("spray")} disabled={Boolean(busyScenario)} className="inline-flex h-9 items-center rounded-lg border border-white/10 bg-white/[0.03] px-3 text-xs text-white/65 disabled:opacity-45">Test password spray</button><button type="button" onClick={() => void run("web_attack")} disabled={Boolean(busyScenario)} className="inline-flex h-9 items-center rounded-lg border border-white/10 bg-white/[0.03] px-3 text-xs text-white/65 disabled:opacity-45">Test SQL injection</button><button type="button" onClick={() => void run("admin_change")} disabled={Boolean(busyScenario)} className="inline-flex h-9 items-center rounded-lg border border-white/10 bg-white/[0.03] px-3 text-xs text-white/65 disabled:opacity-45">Test admin change</button><button type="button" onClick={() => void run("reset")} disabled={Boolean(busyScenario)} aria-label="Reset demo" className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs text-white/35 hover:text-white/70 disabled:opacity-45">{busyScenario === "reset" ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <RotateCcw className="size-3.5" aria-hidden />}Reset</button></div>
         </div>
         {error ? <div role="alert" className="mt-5 rounded-2xl border border-red-300/25 bg-red-300/[0.07] px-4 py-3 text-sm text-red-100">{error}</div> : null}
